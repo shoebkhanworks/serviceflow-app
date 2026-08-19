@@ -104,3 +104,66 @@ export const JOBS_SEED: Job[] = [
   { id: "JOB-2443", cust: "Nirmala Trust School", svc: "Quarterly Pest Control", tech: null, day: 2, start: null, dur: 120, status: "unassigned", prio: "Normal", addr: "2 Tannery Road, Bengaluru 560005", phone: "+91 80 2547 1190", desc: "Term-break treatment across two blocks. Must be a weekday before 15:00.", want: "Wed onward", signed: false },
   { id: "JOB-2444", cust: "Oliver Grant", svc: "Boiler Service", tech: null, day: 1, start: null, dur: 75, status: "unassigned", prio: "High", addr: "40 Vittal Mallya Road, Bengaluru 560001", phone: "+91 97402 88316", desc: "No hot water on the second floor. Tenant home after 14:00.", want: "Wants today", signed: false },
 ];
+
+export interface CompanyField {
+  label: string;
+  value: string;
+}
+
+export const COMPANY_FIELDS_SEED: CompanyField[] = [
+  { label: "Company name", value: "Nordwind Home Services" },
+  { label: "Support phone", value: "+91 80 4155 2200" },
+  { label: "Billing email", value: "accounts@nordwind.in" },
+  { label: "Registered address", value: "18 Cambridge Road, Ulsoor, Bengaluru 560008" },
+];
+
+export interface WorkingHour {
+  day: string;
+  on: boolean;
+  hours: string;
+  note: string;
+}
+
+export const WORKING_HOURS_SEED: WorkingHour[] = [
+  { day: "Mon", on: true, hours: "08:00 – 18:00", note: "" },
+  { day: "Tue", on: true, hours: "08:00 – 18:00", note: "" },
+  { day: "Wed", on: true, hours: "08:00 – 18:00", note: "" },
+  { day: "Thu", on: true, hours: "08:00 – 18:00", note: "" },
+  { day: "Fri", on: true, hours: "08:00 – 18:00", note: "" },
+  { day: "Sat", on: true, hours: "09:00 – 14:00", note: "Emergency only" },
+  { day: "Sun", on: false, hours: "Closed", note: "" },
+];
+
+export interface NotifPref {
+  label: string;
+  on: boolean;
+  sub: string;
+}
+
+export const NOTIF_PREFS_SEED: NotifPref[] = [
+  { label: "Text customer on the way", on: true, sub: "Sends when a technician taps Start." },
+  { label: "Email invoice on completion", on: true, sub: "Draft goes to the office first for approval." },
+  { label: "Alert dispatcher on conflicts", on: true, sub: "Fires when two jobs overlap for one technician." },
+  { label: "Daily 07:00 summary", on: false, sub: "Yesterday’s revenue and today’s load." },
+];
+
+export interface CustomerHistoryEntry {
+  service: string;
+  status: JobStatusLabelKey;
+  meta: string;
+  note: string;
+}
+
+type JobStatusLabelKey = "progress" | "complete" | "invoiced";
+
+export const CUSTOMER_HISTORY: CustomerHistoryEntry[] = [
+  { service: "Leak Repair", status: "progress", meta: "18 Aug 2026, 09:30 · Sarah Mitchell · JOB-2419", note: "Water pooling under the kitchen sink. Stopcock shut on arrival." },
+  { service: "AC Servicing", status: "complete", meta: "11 Jun 2026, 08:00 · Ravi Kulkarni · JOB-2298", note: "Annual service, filters replaced. Ran 20 min over." },
+  { service: "Drain Clearing", status: "invoiced", meta: "02 Mar 2026, 14:00 · Sarah Mitchell · JOB-2104", note: "Cleared blockage in the main stack. Recommended six-monthly check." },
+  { service: "Quarterly Pest Control", status: "complete", meta: "14 Jan 2026, 10:30 · Aditya Sharma · JOB-1988", note: "First visit. Cockroach treatment in kitchen and utility." },
+];
+
+export const CUSTOMER_NOTES = [
+  { text: "Gate code 4417. Dog in the yard — ask the owner to hold him before going round the back.", by: "Tom Whitaker · 12 Jun 2026" },
+  { text: "Pays by bank transfer, usually two days after the invoice lands.", by: "Meera Iyer · 04 Mar 2026" },
+];

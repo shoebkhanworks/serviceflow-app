@@ -10,7 +10,8 @@ import {
   type Dispatch,
   type ReactNode,
 } from "react";
-import { JOBS_SEED, SERVICE_TYPES } from "./data";
+import { COMPANY_FIELDS_SEED, JOBS_SEED, NOTIF_PREFS_SEED, SERVICE_TYPES, WORKING_HOURS_SEED } from "./data";
+import type { CompanyField, NotifPref, WorkingHour } from "./data";
 import type { BoardView, Job, Role, Screen, ServiceType } from "./types";
 
 export interface AppState {
@@ -43,6 +44,11 @@ export interface AppState {
   newService: string;
   services: ServiceType[];
   teamActive: Record<string, boolean>;
+  company: CompanyField[];
+  hours: WorkingHour[];
+  notifs: NotifPref[];
+  invPrefix: string;
+  invNext: string;
   toast: string;
 }
 
@@ -76,6 +82,11 @@ const initialState: AppState = {
   newService: "",
   services: SERVICE_TYPES,
   teamActive: {},
+  company: COMPANY_FIELDS_SEED,
+  hours: WORKING_HOURS_SEED,
+  notifs: NOTIF_PREFS_SEED,
+  invPrefix: "NW-2026-",
+  invNext: "0148",
   toast: "",
 };
 
@@ -85,7 +96,9 @@ type Action =
   | { type: "toggleTeam"; id: string }
   | { type: "removeService"; index: number }
   | { type: "addService"; service: ServiceType }
-  | { type: "updateCompanyField"; index: number; value: string };
+  | { type: "updateCompanyField"; index: number; value: string }
+  | { type: "toggleHour"; index: number }
+  | { type: "toggleNotif"; index: number };
 
 function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
@@ -113,6 +126,23 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, services: state.services.filter((_, i) => i !== action.index) };
     case "addService":
       return { ...state, services: [...state.services, action.service], newService: "" };
+    case "updateCompanyField":
+      return {
+        ...state,
+        company: state.company.map((f, i) => (i === action.index ? { ...f, value: action.value } : f)),
+      };
+    case "toggleHour":
+      return {
+        ...state,
+        hours: state.hours.map((w, i) =>
+          i === action.index ? { ...w, on: !w.on, hours: !w.on ? "08:00 – 18:00" : "Closed" } : w
+        ),
+      };
+    case "toggleNotif":
+      return {
+        ...state,
+        notifs: state.notifs.map((n, i) => (i === action.index ? { ...n, on: !n.on } : n)),
+      };
     default:
       return state;
   }

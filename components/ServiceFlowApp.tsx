@@ -4,22 +4,18 @@ import { useEffect } from "react";
 import { AppProvider, useApp } from "@/lib/store";
 import { Sidebar } from "./Sidebar";
 import { PermissionDenied } from "./PermissionDenied";
-import { ComingSoon } from "./ComingSoon";
 import { Dashboard } from "./screens/Dashboard";
 import { Schedule } from "./screens/Schedule";
+import { Customers } from "./screens/Customers";
+import { CustomerDetail } from "./screens/CustomerDetail";
+import { Invoices } from "./screens/Invoices";
+import { InvoiceDetail } from "./screens/InvoiceDetail";
+import { Team } from "./screens/Team";
+import { Settings } from "./screens/Settings";
+import { MobileApp } from "./screens/mobile/MobileApp";
 import { JobDrawer } from "./JobDrawer";
+import { InviteModal } from "./InviteModal";
 import { Toast } from "./Toast";
-
-const SCREEN_TITLES: Record<string, string> = {
-  customers: "Customers",
-  customerDetail: "Customer detail",
-  invoices: "Invoices",
-  invoiceDetail: "Invoice detail",
-  team: "Team",
-  settings: "Settings",
-  mobile: "Technician app",
-  profile: "Profile",
-};
 
 function Shell() {
   const { state, set } = useApp();
@@ -53,10 +49,23 @@ function Shell() {
           <Dashboard />
         ) : state.screen === "schedule" ? (
           <Schedule />
+        ) : state.screen === "customers" ? (
+          <Customers />
+        ) : state.screen === "customerDetail" ? (
+          <CustomerDetail />
+        ) : state.screen === "invoices" ? (
+          <Invoices />
+        ) : state.screen === "invoiceDetail" ? (
+          <InvoiceDetail />
+        ) : state.screen === "team" ? (
+          <Team />
+        ) : state.screen === "settings" ? (
+          <Settings />
         ) : (
-          <ComingSoon title={SCREEN_TITLES[state.screen] ?? "This screen"} />
+          <MobileApp />
         )}
         {state.drawerId && <JobDrawer />}
+        {state.inviteOpen && <InviteModal />}
         <Toast />
       </div>
     </div>
