@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { DAY_END, DAY_START, DAYS, PX_PER_HOUR, SERVICE_TYPES, STATUS, TECHS } from "@/lib/data";
-import { durLabel, hhmm } from "@/lib/format";
+import { DAY_END, DAY_START, PX_PER_HOUR, STATUS } from "@/lib/data";
+import { dayTabLabel, durLabel, hhmm, weekDates, weekRangeLabel } from "@/lib/format";
 import { findPerson, getConflicts, visibleJobs } from "@/lib/selectors";
 import { useApp } from "@/lib/store";
 import { prioStyle } from "@/lib/styles";
@@ -32,15 +32,19 @@ export function Schedule() {
   const hours: string[] = [];
   for (let h = DAY_START; h < DAY_END; h++) hours.push(hhmm(h * 60));
 
+  const inSeedWeek = state.weekOffset === 0;
+  const days = useMemo(() => weekDates(state.weekOffset), [state.weekOffset]);
+  const dayLabels = days.map(dayTabLabel);
+
   const unassigned = state.jobs.filter((j) => !j.tech);
 
-  const dayJobs = vis.filter((j) => j.day === state.day && j.start != null);
-  const confBannerJobs = state.jobs.filter((j) => conflicts[j.id] && j.day === state.day);
+  const dayJobs = inSeedWeek ? vis.filter((j) => j.day === state.day && j.start != null) : [];
+  const confBannerJobs = inSeedWeek ? state.jobs.filter((j) => conflicts[j.id] && j.day === state.day) : [];
   const conflictBanner =
     confBannerJobs.length < 2
       ? ""
       : `${confBannerJobs[0].cust} and ${confBannerJobs[1].cust} overlap on ${
-          findPerson(confBannerJobs[0].tech)?.name.split(" ")[0]
+          findPerson(confBannerJobs[0].tech, state.techs, state.staff)?.name.split(" ")[0]
         }’s column — ${hhmm(confBannerJobs[1].start ?? 0)} starts before ${hhmm(
           (confBannerJobs[0].start ?? 0) + confBannerJobs[0].dur
         )}.`;
@@ -68,8 +72,33 @@ export function Schedule() {
     moveJob(id, patch);
     set({ hoverKey: null, dragId: null });
     const label =
-      state.view === "day" ? findPerson(colId)?.name.split(" ")[0] : DAYS[Number(colId.slice(1))];
+      state.view === "day"
+        ? findPerson(colId, state.techs, state.staff)?.name.split(" ")[0]
+        : dayLabels[Number(colId.slice(1))];
     say(`Moved to ${label} at ${hhmm(m)}`);
+  }
+
+  function addJob() {
+    const nums = state.jobs.map((j) => Number(j.id.replace(/\D/g, "")) || 0);
+    const id = `JOB-${Math.max(0, ...nums) + 1}`;
+    const newJob: Job = {
+      id,
+      cust: "New customer",
+      svc: state.services[0]?.name ?? "General service",
+      tech: null,
+      day: state.day,
+      start: null,
+      dur: 60,
+      status: "unassigned",
+      prio: "Normal",
+      addr: "",
+      phone: "",
+      desc: "No details added yet.",
+      want: "Any day",
+      signed: false,
+    };
+    set({ jobs: [...state.jobs, newJob] });
+    say("New job drafted and added to the unassigned queue");
   }
 
   type Column = {
@@ -86,23 +115,25 @@ export function Schedule() {
 
   let columns: Column[];
   if (state.view === "day") {
-    columns = TECHS.filter((t) => state.filterTech === "all" || t.id === state.filterTech).map((t) => {
-      const jobs = dayJobs.filter((j) => j.tech === t.id);
-      return {
-        id: t.id,
-        title: t.name,
-        sub: jobs.length ? `${jobs.length} jobs · ${durLabel(jobs.reduce((a, j) => a + j.dur, 0))}` : "Free all day",
-        initials: t.initials,
-        avatarBg: t.active ? "#e4eaf5" : "#f0efec",
-        avatarColor: t.active ? "#17457f" : "#8a8983",
-        avatarRadius: "50%",
-        jobs,
-        empty: jobs.length === 0,
-      };
-    });
+    columns = state.techs
+      .filter((t) => state.filterTech === "all" || t.id === state.filterTech)
+      .map((t) => {
+        const jobs = dayJobs.filter((j) => j.tech === t.id);
+        return {
+          id: t.id,
+          title: t.name,
+          sub: jobs.length ? `${jobs.length} jobs · ${durLabel(jobs.reduce((a, j) => a + j.dur, 0))}` : "Free all day",
+          initials: t.initials,
+          avatarBg: t.active ? "#e4eaf5" : "#f0efec",
+          avatarColor: t.active ? "#17457f" : "#8a8983",
+          avatarRadius: "50%",
+          jobs,
+          empty: jobs.length === 0,
+        };
+      });
   } else {
-    columns = DAYS.map((d, i) => {
-      const jobs = vis.filter((j) => j.day === i && j.start != null);
+    columns = dayLabels.map((d, i) => {
+      const jobs = inSeedWeek ? vis.filter((j) => j.day === i && j.start != null) : [];
       return {
         id: "d" + i,
         title: d,
@@ -124,21 +155,21 @@ export function Schedule() {
           <div className="text-[15px] font-semibold tracking-[-0.015em]">Schedule</div>
           <div className="flex items-center gap-[2px] ml-[6px]">
             <div
-              onClick={() => say("Showing week of 10 Aug")}
+              onClick={() => set({ weekOffset: state.weekOffset - 1 })}
               className="w-[26px] h-[26px] border border-[#e6e5e1] rounded-[6px] flex items-center justify-center cursor-pointer text-[#5c5b57] hover:bg-[#f7f6f4]"
             >
               ‹
             </div>
             <div
-              onClick={() => say("Showing week of 24 Aug")}
+              onClick={() => set({ weekOffset: state.weekOffset + 1 })}
               className="w-[26px] h-[26px] border border-[#e6e5e1] rounded-[6px] flex items-center justify-center cursor-pointer text-[#5c5b57] hover:bg-[#f7f6f4] ml-1"
             >
               ›
             </div>
           </div>
-          <div className="text-[13px] font-medium">17 – 22 Aug 2026</div>
+          <div className="text-[13px] font-medium">{weekRangeLabel(state.weekOffset)}</div>
           <div
-            onClick={() => set({ day: 1, view: "day" })}
+            onClick={() => set({ day: 1, view: "day", weekOffset: 0 })}
             className="border border-[#e6e5e1] rounded-[6px] px-[9px] py-1 text-[12px] cursor-pointer text-[#5c5b57] hover:bg-[#f7f6f4]"
           >
             Today
@@ -164,7 +195,7 @@ export function Schedule() {
             className="border border-[#e6e5e1] rounded-[7px] px-2 py-[5px] text-[12px] font-inherit bg-white text-[#33322f]"
           >
             <option value="all">All technicians</option>
-            {TECHS.map((t) => (
+            {state.techs.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name}
               </option>
@@ -176,14 +207,14 @@ export function Schedule() {
             className="border border-[#e6e5e1] rounded-[7px] px-2 py-[5px] text-[12px] font-inherit bg-white text-[#33322f]"
           >
             <option value="all">All services</option>
-            {SERVICE_TYPES.map((s) => (
+            {state.services.map((s) => (
               <option key={s.name} value={s.name}>
                 {s.name}
               </option>
             ))}
           </select>
           <div
-            onClick={() => say("New job drafted and added to the unassigned queue")}
+            onClick={addJob}
             className="text-white font-medium px-3 py-[6px] rounded-[7px] cursor-pointer text-[12.5px] hover:opacity-90"
             style={{ background: "var(--sf-accent)" }}
           >
@@ -191,8 +222,8 @@ export function Schedule() {
           </div>
         </div>
         <div className="flex gap-1 pt-[11px] pb-[9px]">
-          {DAYS.map((d, i) => {
-            const count = vis.filter((j) => j.day === i && j.start != null).length;
+          {dayLabels.map((d, i) => {
+            const count = inSeedWeek ? vis.filter((j) => j.day === i && j.start != null).length : 0;
             const on = i === state.day && state.view === "day";
             return (
               <div
@@ -282,7 +313,7 @@ export function Schedule() {
                   Every job this week has a technician.
                 </div>
                 <div
-                  onClick={() => say("New job drafted and added to the unassigned queue")}
+                  onClick={addJob}
                   className="inline-block border border-[#e0dfda] bg-white rounded-[6px] px-[10px] py-[5px] text-[11.5px] cursor-pointer hover:bg-[#f7f6f4]"
                 >
                   Add a job
@@ -365,8 +396,8 @@ export function Schedule() {
                       const isConf = !!conflicts[j.id];
                       const showTech = state.view === "week";
                       const techLabel = showTech
-                        ? findPerson(j.tech)
-                          ? `${findPerson(j.tech)!.initials} · ${j.svc}`
+                        ? findPerson(j.tech, state.techs, state.staff)
+                          ? `${findPerson(j.tech, state.techs, state.staff)!.initials} · ${j.svc}`
                           : j.svc
                         : j.svc;
                       return (

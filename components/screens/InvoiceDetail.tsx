@@ -1,14 +1,14 @@
 "use client";
 
-import { CUSTOMERS, INVOICES, ITEMS, TENANTS } from "@/lib/data";
+import { ITEMS, TENANTS } from "@/lib/data";
 import { money } from "@/lib/format";
 import { useApp } from "@/lib/store";
 import { badgeStyle, statusOfInvoice } from "@/lib/styles";
 
 export function InvoiceDetail() {
   const { state, set, say } = useApp();
-  const inv = INVOICES.find((i) => i.no === state.invoiceId) ?? INVOICES[0];
-  const cust = CUSTOMERS.find((c) => c.name === inv.cust) ?? CUSTOMERS[1];
+  const inv = state.invoices.find((i) => i.no === state.invoiceId) ?? state.invoices[0];
+  const cust = state.customers.find((c) => c.name === inv.cust) ?? state.customers[1] ?? state.customers[0];
   const tenant = TENANTS[state.tenantIdx];
 
   const subtotal = inv.amount;

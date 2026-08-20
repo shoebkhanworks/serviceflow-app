@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo } from "react";
-import { INVOICES } from "@/lib/data";
 import { money } from "@/lib/format";
 import { useApp } from "@/lib/store";
 import { badgeStyle, statusOfInvoice } from "@/lib/styles";
+import type { Invoice } from "@/lib/types";
 
 const TABS = ["all", "draft", "sent", "paid", "overdue"];
 
@@ -25,10 +25,34 @@ export function Invoices() {
   const { state, set, say } = useApp();
 
   const rows = useMemo(
-    () => INVOICES.filter((i) => state.invFilter === "all" || i.status === state.invFilter),
-    [state.invFilter]
+    () => state.invoices.filter((i) => state.invFilter === "all" || i.status === state.invFilter),
+    [state.invoices, state.invFilter]
   );
   const empty = rows.length === 0;
+
+  function addInvoice() {
+    const no = state.invPrefix + state.invNext;
+    const firstCust = state.customers[0];
+    const newInvoice: Invoice = {
+      no,
+      cust: firstCust?.name ?? "New customer",
+      job: "",
+      amount: 0,
+      issued: "18 Aug 2026",
+      due: "01 Sep 2026",
+      status: "draft",
+      svc: "",
+      tech: "",
+      jobDate: "18 Aug 2026",
+    };
+    set({
+      invoices: [newInvoice, ...state.invoices],
+      invNext: String(Number(state.invNext) + 1).padStart(state.invNext.length, "0"),
+      screen: "invoiceDetail",
+      invoiceId: no,
+    });
+    say("Draft invoice created");
+  }
 
   return (
     <div className="flex-1 overflow-y-auto">
@@ -44,7 +68,7 @@ export function Invoices() {
           ))}
         </div>
         <div
-          onClick={() => say("Saved")}
+          onClick={addInvoice}
           className="text-white font-medium px-3 py-[6px] rounded-[7px] cursor-pointer text-[12.5px]"
           style={{ background: "var(--sf-accent)" }}
         >

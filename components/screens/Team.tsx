@@ -1,19 +1,23 @@
 "use client";
 
-import { STAFF, STATUS, TECHS } from "@/lib/data";
+import { STATUS } from "@/lib/data";
 import { useApp } from "@/lib/store";
 import { switchStyle, knobStyle } from "@/lib/styles";
 
-const MEMBERS = [...TECHS, ...STAFF];
-
 export function Team() {
   const { state, dispatch, say } = useApp();
+  const MEMBERS = [...state.techs, ...state.staff];
+  const offDuty = MEMBERS.filter(
+    (m) => (state.teamActive[m.id] !== undefined ? state.teamActive[m.id] : m.active) === false
+  ).length;
 
   return (
     <div className="flex-1 overflow-y-auto">
       <div className="bg-white border-b border-[#e6e5e1] px-5 py-[14px] flex items-center gap-[10px]">
         <div className="text-[15px] font-semibold tracking-[-0.015em]">Team</div>
-        <div className="text-[11.5px] text-[#8a8983]">5 technicians · 2 office · 1 off duty</div>
+        <div className="text-[11.5px] text-[#8a8983]">
+          {state.techs.length} technicians · {state.staff.length} office · {offDuty} off duty
+        </div>
         <div className="flex-1" />
         <div
           onClick={() => dispatch({ type: "set", patch: { inviteOpen: true, inviteError: "" } })}

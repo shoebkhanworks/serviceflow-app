@@ -10,9 +10,9 @@ import {
   type Dispatch,
   type ReactNode,
 } from "react";
-import { COMPANY_FIELDS_SEED, JOBS_SEED, NOTIF_PREFS_SEED, SERVICE_TYPES, WORKING_HOURS_SEED } from "./data";
+import { NOTIF_PREFS_SEED, TENANT_DATA, WORKING_HOURS_SEED } from "./data";
 import type { CompanyField, NotifPref, WorkingHour } from "./data";
-import type { BoardView, Job, Role, Screen, ServiceType } from "./types";
+import type { BoardView, Customer, Invoice, Job, Role, Screen, ServiceType, StaffMember, Technician } from "./types";
 
 export interface AppState {
   screen: Screen;
@@ -24,15 +24,20 @@ export interface AppState {
   loading: boolean;
   filterTech: string;
   filterService: string;
+  weekOffset: number;
   jobs: Job[];
+  techs: Technician[];
+  staff: StaffMember[];
   drawerId: string | null;
   hoverKey: string | null;
   dragId: string | null;
   search: string;
   custFilter: string;
   customerId: string | null;
+  customers: Customer[];
   invFilter: string;
   invoiceId: string | null;
+  invoices: Invoice[];
   inviteOpen: boolean;
   inviteEmail: string;
   inviteRole: Role;
@@ -62,15 +67,20 @@ const initialState: AppState = {
   loading: true,
   filterTech: "all",
   filterService: "all",
-  jobs: JOBS_SEED,
+  weekOffset: 0,
+  jobs: TENANT_DATA[0].jobs,
+  techs: TENANT_DATA[0].techs,
+  staff: TENANT_DATA[0].staff,
   drawerId: null,
   hoverKey: null,
   dragId: null,
   search: "",
   custFilter: "all",
   customerId: null,
+  customers: TENANT_DATA[0].customers,
   invFilter: "all",
   invoiceId: null,
+  invoices: TENANT_DATA[0].invoices,
   inviteOpen: false,
   inviteEmail: "",
   inviteRole: "Technician",
@@ -80,13 +90,13 @@ const initialState: AppState = {
   shots: 1,
   sigDrawn: false,
   newService: "",
-  services: SERVICE_TYPES,
+  services: TENANT_DATA[0].serviceTypes,
   teamActive: {},
-  company: COMPANY_FIELDS_SEED,
+  company: TENANT_DATA[0].companyFields,
   hours: WORKING_HOURS_SEED,
   notifs: NOTIF_PREFS_SEED,
-  invPrefix: "NW-2026-",
-  invNext: "0148",
+  invPrefix: TENANT_DATA[0].invPrefix,
+  invNext: TENANT_DATA[0].invNext,
   toast: "",
 };
 

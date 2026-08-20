@@ -5,6 +5,7 @@ import { durLabel, hhmm } from "@/lib/format";
 import { getConflicts, findPerson } from "@/lib/selectors";
 import { useApp } from "@/lib/store";
 import { badgeStyle, prioStyle } from "@/lib/styles";
+import type { Invoice } from "@/lib/types";
 
 export function JobDrawer() {
   const { state, set, moveJob, say } = useApp();
@@ -12,7 +13,7 @@ export function JobDrawer() {
   if (!job) return null;
 
   const conflicts = getConflicts(state.jobs);
-  const tech = findPerson(job.tech);
+  const tech = findPerson(job.tech, state.techs, state.staff);
   const other = conflicts[job.id] ? state.jobs.find((j) => j.id === conflicts[job.id]) : null;
   const done = job.status === "complete" || job.status === "invoiced";
   const started = done || job.status === "progress";
@@ -227,7 +228,32 @@ export function JobDrawer() {
           </div>
           <div
             onClick={() => {
-              set({ drawerId: null, screen: "invoiceDetail", invoiceId: job.id });
+              const existing = state.invoices.find((i) => i.job === job.id);
+              if (existing) {
+                set({ drawerId: null, screen: "invoiceDetail", invoiceId: existing.no });
+                say("Opened existing invoice for this job");
+                return;
+              }
+              const no = state.invPrefix + state.invNext;
+              const newInvoice: Invoice = {
+                no,
+                cust: job.cust,
+                job: job.id,
+                amount: 0,
+                issued: "18 Aug 2026",
+                due: "01 Sep 2026",
+                status: "draft",
+                svc: job.svc,
+                tech: tech?.name ?? "Unassigned",
+                jobDate: job.start != null ? `18 Aug 2026, ${hhmm(job.start)}` : "18 Aug 2026",
+              };
+              set({
+                drawerId: null,
+                screen: "invoiceDetail",
+                invoiceId: no,
+                invoices: [newInvoice, ...state.invoices],
+                invNext: String(Number(state.invNext) + 1).padStart(state.invNext.length, "0"),
+              });
               say("Draft invoice created");
             }}
             className="border border-[#e0dfda] bg-white px-[13px] py-2 rounded-[7px] cursor-pointer text-[12.5px] hover:bg-[#f7f6f4]"

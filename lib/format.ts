@@ -24,3 +24,26 @@ export function initialsOf(name: string): string {
     .slice(0, 2)
     .join("");
 }
+
+const SCHEDULE_BASE_MONDAY = new Date(2026, 7, 17);
+
+export function weekDates(offset: number): Date[] {
+  return Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(SCHEDULE_BASE_MONDAY);
+    d.setDate(d.getDate() + offset * 7 + i);
+    return d;
+  });
+}
+
+export function weekRangeLabel(offset: number): string {
+  const [first, last] = [weekDates(offset)[0], weekDates(offset)[5]];
+  const month = (d: Date) => d.toLocaleString("en-US", { month: "short" });
+  const year = first.getFullYear();
+  return month(first) === month(last)
+    ? `${first.getDate()} – ${last.getDate()} ${month(first)} ${year}`
+    : `${first.getDate()} ${month(first)} – ${last.getDate()} ${month(last)} ${year}`;
+}
+
+export function dayTabLabel(d: Date): string {
+  return `${d.toLocaleString("en-US", { weekday: "short" })} ${d.getDate()}`;
+}

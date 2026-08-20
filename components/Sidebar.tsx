@@ -1,6 +1,6 @@
 "use client";
 
-import { TENANTS } from "@/lib/data";
+import { TENANTS, TENANT_DATA } from "@/lib/data";
 import { useApp } from "@/lib/store";
 import type { Role, Screen } from "@/lib/types";
 
@@ -54,6 +54,37 @@ export function Sidebar() {
     });
   }
 
+  function switchTenant(i: number) {
+    const data = TENANT_DATA[i];
+    set({
+      tenantIdx: i,
+      tenantOpen: false,
+      loading: true,
+      jobs: data.jobs,
+      customers: data.customers,
+      invoices: data.invoices,
+      techs: data.techs,
+      staff: data.staff,
+      services: data.serviceTypes,
+      company: data.companyFields,
+      invPrefix: data.invPrefix,
+      invNext: data.invNext,
+      screen:
+        state.screen === "customerDetail" || state.screen === "invoiceDetail" ? "schedule" : state.screen,
+      drawerId: null,
+      customerId: null,
+      invoiceId: null,
+      filterTech: "all",
+      filterService: "all",
+      day: 1,
+      view: "day",
+      weekOffset: 0,
+      mJobId: data.jobs[1]?.id ?? data.jobs[0]?.id ?? "",
+      teamActive: {},
+    });
+    setTimeout(() => set({ loading: false }), 600);
+  }
+
   return (
     <div className="w-[216px] shrink-0 bg-white border-r border-[#e6e5e1] flex flex-col">
       <div className="px-[14px] pt-4 pb-3 border-b border-[#eeedea]">
@@ -92,10 +123,7 @@ export function Sidebar() {
               {TENANTS.map((t, i) => (
                 <div
                   key={t.name}
-                  onClick={() => {
-                    set({ tenantIdx: i, tenantOpen: false, loading: true });
-                    setTimeout(() => set({ loading: false }), 600);
-                  }}
+                  onClick={() => switchTenant(i)}
                   className="flex items-center gap-[9px] px-2 py-[7px] rounded-md cursor-pointer hover:bg-[#f4f3f1]"
                 >
                   <div className="w-5 h-5 rounded-[5px] bg-[#eceae5] text-[#5c5b57] font-semibold text-[9px] flex items-center justify-center">

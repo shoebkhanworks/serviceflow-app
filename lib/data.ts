@@ -167,3 +167,149 @@ export const CUSTOMER_NOTES = [
   { text: "Gate code 4417. Dog in the yard — ask the owner to hold him before going round the back.", by: "Tom Whitaker · 12 Jun 2026" },
   { text: "Pays by bank transfer, usually two days after the invoice lands.", by: "Meera Iyer · 04 Mar 2026" },
 ];
+
+export interface TenantData {
+  techs: Technician[];
+  staff: StaffMember[];
+  serviceTypes: ServiceType[];
+  customers: Customer[];
+  jobs: Job[];
+  invoices: Invoice[];
+  companyFields: CompanyField[];
+  invPrefix: string;
+  invNext: string;
+}
+
+const KAPOOR_TECHS: Technician[] = [
+  { id: "k-t1", name: "Arjun Malhotra", role: "HVAC Technician", initials: "AM", phone: "+91 98100 22341", skills: ["AC Servicing", "Boiler Service"], week: "6 jobs · 21 h", active: true, roleTag: "Technician" },
+  { id: "k-t2", name: "Deepak Chauhan", role: "Plumbing", initials: "DC", phone: "+91 98765 40912", skills: ["Leak Repair", "Drain Clearing"], week: "5 jobs · 18 h", active: true, roleTag: "Technician" },
+];
+
+const KAPOOR_STAFF: StaffMember[] = [
+  { id: "k-s1", name: "Neha Kapoor", role: "Admin", initials: "NK", phone: "+91 11 4155 8820", skills: ["Billing", "Scheduling"], week: "Office", active: true },
+];
+
+const KAPOOR_SERVICE_TYPES: ServiceType[] = [
+  { name: "AC Servicing", meta: "90 min default · ₹1,300 base", color: "#1a56a8" },
+  { name: "Leak Repair", meta: "60 min default · ₹800 base", color: "#1f8a45" },
+  { name: "Boiler Service", meta: "75 min default · ₹1,600 base", color: "#c8372a" },
+  { name: "Drain Clearing", meta: "60 min default · ₹700 base", color: "#c2740b" },
+];
+
+const KAPOOR_CUSTOMERS: Customer[] = [
+  { id: "kc1", name: "Ramesh Verma", phone: "+91 98110 22341", addr: "12 Defence Colony, New Delhi 110024", jobs: 8, last: "18 Aug 2026", status: "Active", since: "Feb 2023", due: 0 },
+  { id: "kc2", name: "Anita Kapoor", phone: "+91 98730 11209", addr: "45 Lajpat Nagar III, New Delhi 110024", jobs: 5, last: "18 Aug 2026", status: "Active", since: "Jun 2024", due: 3200 },
+  { id: "kc3", name: "Sunshine Public School", phone: "+91 11 4022 7710", addr: "8 Vasant Kunj, New Delhi 110070", jobs: 14, last: "12 Aug 2026", status: "Active", since: "Mar 2021", due: 0 },
+  { id: "kc4", name: "Harpreet Singh", phone: "+91 98999 44210", addr: "21 Greater Kailash I, New Delhi 110048", jobs: 3, last: "30 Jun 2026", status: "Overdue", since: "Jan 2026", due: 6100 },
+  { id: "kc5", name: "Meera Bhatia", phone: "+91 98180 33217", addr: "67 Saket, New Delhi 110017", jobs: 6, last: "05 Aug 2026", status: "Active", since: "Sep 2023", due: 0 },
+];
+
+const KAPOOR_JOBS: Job[] = [
+  { id: "KJOB-3011", cust: "Ramesh Verma", svc: "AC Servicing", tech: "k-t1", day: 1, start: 9 * 60, dur: 90, status: "progress", prio: "Urgent", addr: "12 Defence Colony, New Delhi 110024", phone: "+91 98110 22341", desc: "Central AC unit not cooling on the top floor, tenant reports warm air only.", signed: false },
+  { id: "KJOB-3012", cust: "Anita Kapoor", svc: "Leak Repair", tech: "k-t2", day: 1, start: 11 * 60, dur: 60, status: "scheduled", prio: "Normal", addr: "45 Lajpat Nagar III, New Delhi 110024", phone: "+91 98730 11209", desc: "Kitchen tap leaking steadily overnight.", signed: false },
+  { id: "KJOB-3013", cust: "Sunshine Public School", svc: "Boiler Service", tech: "k-t1", day: 1, start: 13 * 60, dur: 75, status: "complete", prio: "Normal", addr: "8 Vasant Kunj, New Delhi 110070", phone: "+91 11 4022 7710", desc: "Annual boiler safety check ahead of winter term.", signed: true },
+  { id: "KJOB-3014", cust: "Meera Bhatia", svc: "Drain Clearing", tech: "k-t2", day: 2, start: 10 * 60, dur: 60, status: "scheduled", prio: "Normal", addr: "67 Saket, New Delhi 110017", phone: "+91 98180 33217", desc: "Bathroom drain backing up slowly.", signed: false },
+  { id: "KJOB-3015", cust: "Harpreet Singh", svc: "AC Servicing", tech: null, day: 1, start: null, dur: 90, status: "unassigned", prio: "High", addr: "21 Greater Kailash I, New Delhi 110048", phone: "+91 98999 44210", desc: "Split unit tripping the breaker every few hours.", want: "Wants today", signed: false },
+  { id: "KJOB-3016", cust: "Ramesh Verma", svc: "AC Servicing", tech: "k-t1", day: 4, start: 9 * 60 + 30, dur: 90, status: "invoiced", prio: "Normal", addr: "12 Defence Colony, New Delhi 110024", phone: "+91 98110 22341", desc: "Follow-up gas top-up after last week's repair.", signed: true },
+];
+
+const KAPOOR_INVOICES: Invoice[] = [
+  { no: "KC-2026-0003", cust: "Ramesh Verma", job: "KJOB-3016", amount: 1950, issued: "18 Aug 2026", due: "01 Sep 2026", status: "draft", svc: "AC Servicing", tech: "Arjun Malhotra", jobDate: "18 Aug 2026, 09:30" },
+  { no: "KC-2026-0002", cust: "Sunshine Public School", job: "KJOB-3013", amount: 4200, issued: "18 Aug 2026", due: "01 Sep 2026", status: "sent", svc: "Boiler Service", tech: "Arjun Malhotra", jobDate: "18 Aug 2026, 13:00" },
+  { no: "KC-2026-0001", cust: "Harpreet Singh", job: "KJOB-3009", amount: 6100, issued: "20 Jun 2026", due: "04 Jul 2026", status: "overdue", svc: "AC Servicing", tech: "Arjun Malhotra", jobDate: "20 Jun 2026, 10:00" },
+];
+
+const KAPOOR_COMPANY_FIELDS: CompanyField[] = [
+  { label: "Company name", value: "Kapoor Cooling & Plumbing" },
+  { label: "Support phone", value: "+91 11 4155 8820" },
+  { label: "Billing email", value: "accounts@kapoorcp.in" },
+  { label: "Registered address", value: "204 Lajpat Nagar II, New Delhi 110024" },
+];
+
+const BRIGHTPATH_TECHS: Technician[] = [
+  { id: "b-t1", name: "Ananya Joshi", role: "Cleaning Lead", initials: "AJ", phone: "+91 98200 11743", skills: ["Deep Clean", "Move-out Clean"], week: "9 jobs · 30 h", active: true, roleTag: "Technician" },
+  { id: "b-t2", name: "Farah Sheikh", role: "Cleaning", initials: "FS", phone: "+91 98330 22841", skills: ["Standard Clean", "Office Clean"], week: "8 jobs · 27 h", active: true, roleTag: "Technician" },
+  { id: "b-t3", name: "Vikas Chavan", role: "Cleaning", initials: "VC", phone: "+91 98920 44172", skills: ["Standard Clean", "Deep Clean"], week: "7 jobs · 24 h", active: true, roleTag: "Technician" },
+  { id: "b-t4", name: "Meenal Kulkarni", role: "Cleaning", initials: "MK", phone: "+91 98675 30219", skills: ["Office Clean", "Move-out Clean"], week: "6 jobs · 21 h", active: false, roleTag: "Technician" },
+];
+
+const BRIGHTPATH_STAFF: StaffMember[] = [
+  { id: "b-s1", name: "Rahul Deshpande", role: "Dispatcher", initials: "RD", phone: "+91 22 4022 6690", skills: ["Scheduling", "Escalations"], week: "Office", active: true },
+];
+
+const BRIGHTPATH_SERVICE_TYPES: ServiceType[] = [
+  { name: "Standard Clean", meta: "90 min default · ₹1,100 base", color: "#1a56a8" },
+  { name: "Deep Clean", meta: "180 min default · ₹2,600 base", color: "#7c3aed" },
+  { name: "Move-out Clean", meta: "240 min default · ₹3,800 base", color: "#c2740b" },
+  { name: "Office Clean", meta: "120 min default · ₹1,900 base", color: "#1f8a45" },
+];
+
+const BRIGHTPATH_CUSTOMERS: Customer[] = [
+  { id: "bp1", name: "Kabir Anand", phone: "+91 98200 55671", addr: "14 Carter Road, Bandra West, Mumbai 400050", jobs: 10, last: "18 Aug 2026", status: "Active", since: "May 2022", due: 0 },
+  { id: "bp2", name: "Meridian Coworks", phone: "+91 22 6612 3390", addr: "Level 4, BKC, Mumbai 400051", jobs: 24, last: "18 Aug 2026", status: "Active", since: "Jan 2021", due: 0 },
+  { id: "bp3", name: "Simran Kaur", phone: "+91 98670 12234", addr: "9 Pali Hill, Bandra West, Mumbai 400050", jobs: 4, last: "01 Jul 2026", status: "Overdue", since: "Mar 2026", due: 5400 },
+  { id: "bp4", name: "Oceanview Residency", phone: "+91 22 2650 8871", addr: "Juhu Tara Road, Mumbai 400049", jobs: 18, last: "10 Aug 2026", status: "Active", since: "Aug 2020", due: 0 },
+  { id: "bp5", name: "Devika Rao", phone: "+91 98192 44520", addr: "22 Prabhadevi, Mumbai 400025", jobs: 3, last: "22 Jul 2026", status: "On hold", since: "Nov 2025", due: 0 },
+  { id: "bp6", name: "Bayview Montessori", phone: "+91 22 2445 1180", addr: "Versova, Mumbai 400061", jobs: 9, last: "18 Aug 2026", status: "Active", since: "Jul 2023", due: 1900 },
+];
+
+const BRIGHTPATH_JOBS: Job[] = [
+  { id: "BJOB-4101", cust: "Kabir Anand", svc: "Standard Clean", tech: "b-t2", day: 1, start: 9 * 60, dur: 90, status: "progress", prio: "Normal", addr: "14 Carter Road, Bandra West, Mumbai 400050", phone: "+91 98200 55671", desc: "Weekly clean, two-bedroom flat. Keys with the doorman.", signed: false },
+  { id: "BJOB-4102", cust: "Meridian Coworks", svc: "Office Clean", tech: "b-t4", day: 1, start: 8 * 60, dur: 120, status: "complete", prio: "Normal", addr: "Level 4, BKC, Mumbai 400051", phone: "+91 22 6612 3390", desc: "Before-hours clean, all floors including the pantry.", signed: true },
+  { id: "BJOB-4103", cust: "Oceanview Residency", svc: "Deep Clean", tech: "b-t1", day: 1, start: 11 * 60, dur: 180, status: "scheduled", prio: "High", addr: "Juhu Tara Road, Mumbai 400049", phone: "+91 22 2650 8871", desc: "Clubhouse and lobby deep clean ahead of the AGM.", signed: false },
+  { id: "BJOB-4104", cust: "Bayview Montessori", svc: "Standard Clean", tech: "b-t3", day: 1, start: 14 * 60, dur: 90, status: "scheduled", prio: "Normal", addr: "Versova, Mumbai 400061", phone: "+91 22 2445 1180", desc: "After-hours clean of classrooms and play area.", signed: false },
+  { id: "BJOB-4105", cust: "Simran Kaur", svc: "Move-out Clean", tech: null, day: 1, start: null, dur: 240, status: "unassigned", prio: "Urgent", addr: "9 Pali Hill, Bandra West, Mumbai 400050", phone: "+91 98670 12234", desc: "Full move-out clean, handover to landlord tomorrow morning.", want: "Wants today", signed: false },
+  { id: "BJOB-4106", cust: "Devika Rao", svc: "Standard Clean", tech: "b-t2", day: 2, start: 10 * 60, dur: 90, status: "scheduled", prio: "Normal", addr: "22 Prabhadevi, Mumbai 400025", phone: "+91 98192 44520", desc: "Fortnightly clean, please water the balcony plants.", signed: false },
+  { id: "BJOB-4107", cust: "Kabir Anand", svc: "Standard Clean", tech: "b-t2", day: 4, start: 9 * 60, dur: 90, status: "invoiced", prio: "Normal", addr: "14 Carter Road, Bandra West, Mumbai 400050", phone: "+91 98200 55671", desc: "Weekly clean.", signed: true },
+  { id: "BJOB-4108", cust: "Meridian Coworks", svc: "Office Clean", tech: null, day: 3, start: null, dur: 120, status: "unassigned", prio: "Normal", addr: "Level 4, BKC, Mumbai 400051", phone: "+91 22 6612 3390", desc: "Additional clean requested for the client demo day.", want: "Any day", signed: false },
+];
+
+const BRIGHTPATH_INVOICES: Invoice[] = [
+  { no: "BP-2026-0004", cust: "Kabir Anand", job: "BJOB-4107", amount: 1900, issued: "18 Aug 2026", due: "01 Sep 2026", status: "draft", svc: "Standard Clean", tech: "Farah Sheikh", jobDate: "18 Aug 2026, 09:00" },
+  { no: "BP-2026-0003", cust: "Meridian Coworks", job: "BJOB-4102", amount: 3800, issued: "18 Aug 2026", due: "01 Sep 2026", status: "sent", svc: "Office Clean", tech: "Meenal Kulkarni", jobDate: "18 Aug 2026, 08:00" },
+  { no: "BP-2026-0002", cust: "Oceanview Residency", job: "BJOB-4090", amount: 12600, issued: "05 Aug 2026", due: "19 Aug 2026", status: "paid", svc: "Deep Clean", tech: "Ananya Joshi", jobDate: "05 Aug 2026, 11:00" },
+  { no: "BP-2026-0001", cust: "Simran Kaur", job: "BJOB-4071", amount: 5400, issued: "17 Jun 2026", due: "01 Jul 2026", status: "overdue", svc: "Move-out Clean", tech: "Vikas Chavan", jobDate: "17 Jun 2026, 09:00" },
+];
+
+const BRIGHTPATH_COMPANY_FIELDS: CompanyField[] = [
+  { label: "Company name", value: "BrightPath Cleaning Co." },
+  { label: "Support phone", value: "+91 22 4022 6690" },
+  { label: "Billing email", value: "accounts@brightpathclean.in" },
+  { label: "Registered address", value: "61 Turner Road, Bandra West, Mumbai 400050" },
+];
+
+export const TENANT_DATA: TenantData[] = [
+  {
+    techs: TECHS,
+    staff: STAFF,
+    serviceTypes: SERVICE_TYPES,
+    customers: CUSTOMERS,
+    jobs: JOBS_SEED,
+    invoices: INVOICES,
+    companyFields: COMPANY_FIELDS_SEED,
+    invPrefix: "NW-2026-",
+    invNext: "0148",
+  },
+  {
+    techs: KAPOOR_TECHS,
+    staff: KAPOOR_STAFF,
+    serviceTypes: KAPOOR_SERVICE_TYPES,
+    customers: KAPOOR_CUSTOMERS,
+    jobs: KAPOOR_JOBS,
+    invoices: KAPOOR_INVOICES,
+    companyFields: KAPOOR_COMPANY_FIELDS,
+    invPrefix: "KC-2026-",
+    invNext: "0004",
+  },
+  {
+    techs: BRIGHTPATH_TECHS,
+    staff: BRIGHTPATH_STAFF,
+    serviceTypes: BRIGHTPATH_SERVICE_TYPES,
+    customers: BRIGHTPATH_CUSTOMERS,
+    jobs: BRIGHTPATH_JOBS,
+    invoices: BRIGHTPATH_INVOICES,
+    companyFields: BRIGHTPATH_COMPANY_FIELDS,
+    invPrefix: "BP-2026-",
+    invNext: "0005",
+  },
+];

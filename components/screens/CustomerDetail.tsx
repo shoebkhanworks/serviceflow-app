@@ -1,15 +1,15 @@
 "use client";
 
-import { CUSTOMERS, CUSTOMER_HISTORY, CUSTOMER_NOTES, INVOICES } from "@/lib/data";
+import { CUSTOMER_HISTORY, CUSTOMER_NOTES } from "@/lib/data";
 import { initialsOf, money } from "@/lib/format";
 import { useApp } from "@/lib/store";
 import { badgeStyle, statusOfCustomer, statusOfInvoice } from "@/lib/styles";
 
 export function CustomerDetail() {
   const { state, set } = useApp();
-  const cust = CUSTOMERS.find((c) => c.id === state.customerId) ?? CUSTOMERS[1];
-  const custInvoices = INVOICES.filter((i) => i.cust === cust.name);
-  const invoices = custInvoices.length ? custInvoices : INVOICES.slice(3, 5);
+  const cust = state.customers.find((c) => c.id === state.customerId) ?? state.customers[1] ?? state.customers[0];
+  const custInvoices = state.invoices.filter((i) => i.cust === cust.name);
+  const invoices = custInvoices.length ? custInvoices : state.invoices.slice(3, 5);
 
   const contact = [
     { label: "Phone", value: cust.phone },

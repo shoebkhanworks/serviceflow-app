@@ -1,24 +1,42 @@
 "use client";
 
 import { useMemo } from "react";
-import { CUSTOMERS } from "@/lib/data";
 import { initialsOf } from "@/lib/format";
 import { useApp } from "@/lib/store";
 import { badgeStyle, statusOfCustomer } from "@/lib/styles";
+import type { Customer } from "@/lib/types";
 
 export function Customers() {
   const { state, set, say } = useApp();
 
   const rows = useMemo(() => {
     const q = state.search.trim().toLowerCase();
-    return CUSTOMERS.filter((c) => {
+    return state.customers.filter((c) => {
       const okQ = !q || (c.name + c.phone + c.addr).toLowerCase().includes(q);
       const okF =
         state.custFilter === "all" ||
         (state.custFilter === "Overdue" ? c.due > 0 : c.status === state.custFilter);
       return okQ && okF;
     });
-  }, [state.search, state.custFilter]);
+  }, [state.customers, state.search, state.custFilter]);
+
+  function addCustomer() {
+    const nums = state.customers.map((c) => Number(c.id.replace(/\D/g, "")) || 0);
+    const id = `c${Math.max(0, ...nums) + 1}`;
+    const newCustomer: Customer = {
+      id,
+      name: "New customer",
+      phone: "",
+      addr: "",
+      jobs: 0,
+      last: "—",
+      status: "Active",
+      since: "Aug 2026",
+      due: 0,
+    };
+    set({ customers: [...state.customers, newCustomer], screen: "customerDetail", customerId: id });
+    say("Customer added");
+  }
 
   const empty = !state.loading && rows.length === 0;
 
@@ -26,7 +44,7 @@ export function Customers() {
     <div className="flex-1 overflow-y-auto">
       <div className="bg-white border-b border-[#e6e5e1] px-5 py-[14px] flex items-center gap-[10px]">
         <div className="text-[15px] font-semibold tracking-[-0.015em]">Customers</div>
-        <div className="text-[11.5px] text-[#8a8983]">{CUSTOMERS.length} total</div>
+        <div className="text-[11.5px] text-[#8a8983]">{state.customers.length} total</div>
         <div className="flex-1" />
         <input
           value={state.search}
@@ -45,7 +63,7 @@ export function Customers() {
           <option value="Overdue">Has overdue invoice</option>
         </select>
         <div
-          onClick={() => say("Saved")}
+          onClick={addCustomer}
           className="text-white font-medium px-3 py-[6px] rounded-[7px] cursor-pointer text-[12.5px]"
           style={{ background: "var(--sf-accent)" }}
         >

@@ -1,9 +1,8 @@
-import { STAFF, TECHS } from "./data";
-import type { Job } from "./types";
+import type { Job, StaffMember, Technician } from "./types";
 
-export function findPerson(id: string | null) {
+export function findPerson(id: string | null, techs: Technician[], staff: StaffMember[]) {
   if (!id) return null;
-  return TECHS.find((t) => t.id === id) ?? STAFF.find((s) => s.id === id) ?? null;
+  return techs.find((t) => t.id === id) ?? staff.find((s) => s.id === id) ?? null;
 }
 
 /** Maps a job id to the id of the job it overlaps with, for jobs sharing a technician and day. */
