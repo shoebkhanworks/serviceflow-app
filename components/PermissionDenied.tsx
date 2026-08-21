@@ -1,10 +1,13 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { TENANTS } from "@/lib/data";
+import { ROUTES } from "@/lib/routes";
 import { useApp } from "@/lib/store";
 
 export function PermissionDenied() {
   const { state, set } = useApp();
+  const router = useRouter();
   const tenant = TENANTS[state.tenantIdx];
 
   return (
@@ -22,14 +25,20 @@ export function PermissionDenied() {
         </div>
         <div className="flex gap-2 justify-center">
           <div
-            onClick={() => set({ screen: "mobile", mStep: "today" })}
+            onClick={() => {
+              set({ mStep: "today" });
+              router.push(ROUTES.mobile);
+            }}
             className="text-white font-medium px-[14px] py-2 rounded-[7px] cursor-pointer text-[12.5px]"
             style={{ background: "var(--sf-accent)" }}
           >
             Go to Today
           </div>
           <div
-            onClick={() => set({ role: "Admin", screen: "schedule" })}
+            onClick={() => {
+              set({ role: "Admin" });
+              router.push(ROUTES.schedule);
+            }}
             className="border border-[#e0dfda] px-[14px] py-2 rounded-[7px] cursor-pointer text-[12.5px] bg-white hover:bg-[#f7f6f4]"
           >
             Switch to admin

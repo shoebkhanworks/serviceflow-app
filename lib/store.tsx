@@ -4,18 +4,20 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useReducer,
   useRef,
+  useState,
   type Dispatch,
   type ReactNode,
 } from "react";
 import { NOTIF_PREFS_SEED, TENANT_DATA, WORKING_HOURS_SEED } from "./data";
+import { loadPersisted, savePersisted } from "./persist";
 import type { CompanyField, NotifPref, WorkingHour } from "./data";
-import type { BoardView, Customer, Invoice, Job, Role, Screen, ServiceType, StaffMember, Technician } from "./types";
+import type { BoardView, Customer, Invoice, Job, Role, ServiceType, StaffMember, Technician } from "./types";
 
 export interface AppState {
-  screen: Screen;
   view: BoardView;
   day: number;
   role: Role;
@@ -33,10 +35,8 @@ export interface AppState {
   dragId: string | null;
   search: string;
   custFilter: string;
-  customerId: string | null;
   customers: Customer[];
   invFilter: string;
-  invoiceId: string | null;
   invoices: Invoice[];
   inviteOpen: boolean;
   inviteEmail: string;
@@ -58,7 +58,6 @@ export interface AppState {
 }
 
 const initialState: AppState = {
-  screen: "schedule",
   view: "day",
   day: 1,
   role: "Admin",
@@ -76,10 +75,8 @@ const initialState: AppState = {
   dragId: null,
   search: "",
   custFilter: "all",
-  customerId: null,
   customers: TENANT_DATA[0].customers,
   invFilter: "all",
-  invoiceId: null,
   invoices: TENANT_DATA[0].invoices,
   inviteOpen: false,
   inviteEmail: "",
@@ -170,6 +167,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
+  const [hydrated, setHydrated] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const set = useCallback((patch: Partial<AppState>) => dispatch({ type: "set", patch }), []);
@@ -183,6 +181,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
     toastTimer.current = setTimeout(() => set({ toast: "" }), 2600);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    // Deferred to an effect (not the reducer's lazy initializer) so the first client
+    // render matches the server-rendered markup — localStorage isn't available server-side.
+    const persisted = loadPersisted();
+    if (persisted) set(persisted);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setHydrated(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    savePersisted(state);
+  }, [state, hydrated]);
 
   const value = useMemo<AppContextValue>(
     () => ({ state, dispatch, set, moveJob, say }),

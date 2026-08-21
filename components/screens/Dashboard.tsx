@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { STATUS, TENANTS } from "@/lib/data";
+import { ROUTES } from "@/lib/routes";
 import { useApp } from "@/lib/store";
 
 const LINE_DATA = [42, 55, 48, 61, 58, 72, 66, 81];
@@ -37,6 +39,7 @@ function deltaStyle(up: boolean) {
 
 export function Dashboard() {
   const { set } = useApp();
+  const router = useRouter();
   const tenant = TENANTS[0];
 
   const { path, area, points } = useMemo(() => {
@@ -73,28 +76,34 @@ export function Dashboard() {
       sub: "Sanjay Gupta and Oliver Grant both asked for today",
       cta: "Open board",
       dot: STATUS.unassigned.dot,
-      go: () => set({ screen: "schedule" }),
+      go: () => router.push(ROUTES.schedule),
     },
     {
       title: "2 invoices overdue",
       sub: "Helen Okafor ₹18,400 · 45 days · Laura Bennett ₹3,100",
       cta: "Chase",
       dot: STATUS.overdue.dot,
-      go: () => set({ screen: "invoices", invFilter: "overdue" }),
+      go: () => {
+        set({ invFilter: "overdue" });
+        router.push(ROUTES.invoices);
+      },
     },
     {
       title: "Scheduling conflict on Aditya Sharma",
       sub: "Tue 18 Aug, 09:30 — two jobs overlap by 15 min",
       cta: "Fix",
       dot: STATUS.overdue.dot,
-      go: () => set({ screen: "schedule", day: 1, view: "day" }),
+      go: () => {
+        set({ day: 1, view: "day" });
+        router.push(ROUTES.schedule);
+      },
     },
     {
       title: "Daniel Reyes marked off duty",
       sub: "8 jobs still on his column this week",
       cta: "Reassign",
       dot: STATUS.progress.dot,
-      go: () => set({ screen: "team" }),
+      go: () => router.push(ROUTES.team),
     },
   ];
 

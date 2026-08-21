@@ -1,13 +1,16 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { CUSTOMER_HISTORY, CUSTOMER_NOTES } from "@/lib/data";
 import { initialsOf, money } from "@/lib/format";
+import { ROUTES } from "@/lib/routes";
 import { useApp } from "@/lib/store";
 import { badgeStyle, statusOfCustomer, statusOfInvoice } from "@/lib/styles";
 
-export function CustomerDetail() {
-  const { state, set } = useApp();
-  const cust = state.customers.find((c) => c.id === state.customerId) ?? state.customers[1] ?? state.customers[0];
+export function CustomerDetail({ id }: { id: string }) {
+  const { state } = useApp();
+  const router = useRouter();
+  const cust = state.customers.find((c) => c.id === id) ?? state.customers[1] ?? state.customers[0];
   const custInvoices = state.invoices.filter((i) => i.cust === cust.name);
   const invoices = custInvoices.length ? custInvoices : state.invoices.slice(3, 5);
 
@@ -22,7 +25,7 @@ export function CustomerDetail() {
     <div className="flex-1 overflow-y-auto">
       <div className="bg-white border-b border-[#e6e5e1] px-5 py-[13px]">
         <div
-          onClick={() => set({ screen: "customers" })}
+          onClick={() => router.push(ROUTES.customers)}
           className="text-[11.5px] text-[#6b6a66] cursor-pointer mb-2 hover:text-[#1c1c1a]"
         >
           ‹ Customers
@@ -104,7 +107,7 @@ export function CustomerDetail() {
             {invoices.map((i) => (
               <div
                 key={i.no}
-                onClick={() => set({ screen: "invoiceDetail", invoiceId: i.no })}
+                onClick={() => router.push(ROUTES.invoiceDetail(i.no))}
                 className="flex items-center gap-[9px] py-2 border-t border-[#f3f2ef] cursor-pointer hover:opacity-75"
               >
                 <div className="flex-1">

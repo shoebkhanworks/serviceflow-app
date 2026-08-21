@@ -1,5 +1,5 @@
-import { ServiceFlowApp } from "@/components/ServiceFlowApp";
+import { redirect } from "next/navigation";
 
 export default function Home() {
-  return <ServiceFlowApp />;
+  redirect("/schedule");
 }

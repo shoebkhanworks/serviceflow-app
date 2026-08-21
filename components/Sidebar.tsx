@@ -1,8 +1,21 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import { TENANTS, TENANT_DATA } from "@/lib/data";
+import { ROUTES } from "@/lib/routes";
 import { useApp } from "@/lib/store";
 import type { Role, Screen } from "@/lib/types";
+
+const ROUTE_FOR: Record<Screen, string> = {
+  dashboard: ROUTES.dashboard,
+  schedule: ROUTES.schedule,
+  customers: ROUTES.customers,
+  invoices: ROUTES.invoices,
+  team: ROUTES.team,
+  settings: ROUTES.settings,
+  mobile: ROUTES.mobile,
+  profile: ROUTES.profile,
+};
 
 interface NavItem {
   key: Screen;
@@ -30,6 +43,8 @@ const ROLES: Role[] = ["Admin", "Dispatcher", "Technician"];
 
 export function Sidebar() {
   const { state, set } = useApp();
+  const router = useRouter();
+  const pathname = usePathname();
   const isTech = state.role === "Technician";
   const navDef = isTech ? TECH_NAV : ADMIN_NAV;
   const tenant = TENANTS[state.tenantIdx];
@@ -37,21 +52,22 @@ export function Sidebar() {
   const userName = isTech ? "Sarah Mitchell" : state.role === "Dispatcher" ? "Tom Whitaker" : "Meera Iyer";
   const userInitials = isTech ? "SM" : state.role === "Dispatcher" ? "TW" : "MI";
 
+  function isActive(key: Screen) {
+    const route = ROUTE_FOR[key];
+    if (key === "customers" || key === "invoices") {
+      return pathname === route || pathname.startsWith(route + "/");
+    }
+    return pathname === route;
+  }
+
   function goTo(key: Screen) {
-    set({
-      screen: key === "profile" ? "mobile" : key,
-      mStep: key === "profile" ? "profile" : state.mStep,
-      drawerId: null,
-    });
+    set({ drawerId: null });
+    router.push(ROUTE_FOR[key]);
   }
 
   function pickRole(r: Role) {
-    set({
-      role: r,
-      screen: r === "Technician" ? "mobile" : "schedule",
-      mStep: "today",
-      drawerId: null,
-    });
+    set({ role: r, mStep: "today", drawerId: null });
+    router.push(r === "Technician" ? ROUTES.mobile : ROUTES.schedule);
   }
 
   function switchTenant(i: number) {
@@ -69,11 +85,7 @@ export function Sidebar() {
       company: data.companyFields,
       invPrefix: data.invPrefix,
       invNext: data.invNext,
-      screen:
-        state.screen === "customerDetail" || state.screen === "invoiceDetail" ? "schedule" : state.screen,
       drawerId: null,
-      customerId: null,
-      invoiceId: null,
       filterTech: "all",
       filterService: "all",
       day: 1,
@@ -82,6 +94,8 @@ export function Sidebar() {
       mJobId: data.jobs[1]?.id ?? data.jobs[0]?.id ?? "",
       teamActive: {},
     });
+    if (pathname.startsWith("/customers/")) router.push(ROUTES.customers);
+    else if (pathname.startsWith("/invoices/")) router.push(ROUTES.invoices);
     setTimeout(() => set({ loading: false }), 600);
   }
 
@@ -147,11 +161,7 @@ export function Sidebar() {
           {isTech ? "My work" : "Operations"}
         </div>
         {navDef.map((n) => {
-          const active =
-            state.screen === n.key ||
-            (n.key === "customers" && state.screen === "customerDetail") ||
-            (n.key === "invoices" && state.screen === "invoiceDetail") ||
-            (n.key === "mobile" && state.screen === "profile");
+          const active = isActive(n.key);
           return (
             <div
               key={n.key}

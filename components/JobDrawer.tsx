@@ -1,7 +1,9 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { DAYS, ITEMS, STATUS } from "@/lib/data";
 import { durLabel, hhmm } from "@/lib/format";
+import { ROUTES } from "@/lib/routes";
 import { getConflicts, findPerson } from "@/lib/selectors";
 import { useApp } from "@/lib/store";
 import { badgeStyle, prioStyle } from "@/lib/styles";
@@ -9,6 +11,7 @@ import type { Invoice } from "@/lib/types";
 
 export function JobDrawer() {
   const { state, set, moveJob, say } = useApp();
+  const router = useRouter();
   const job = state.jobs.find((j) => j.id === state.drawerId);
   if (!job) return null;
 
@@ -230,7 +233,8 @@ export function JobDrawer() {
             onClick={() => {
               const existing = state.invoices.find((i) => i.job === job.id);
               if (existing) {
-                set({ drawerId: null, screen: "invoiceDetail", invoiceId: existing.no });
+                set({ drawerId: null });
+                router.push(ROUTES.invoiceDetail(existing.no));
                 say("Opened existing invoice for this job");
                 return;
               }
@@ -249,11 +253,10 @@ export function JobDrawer() {
               };
               set({
                 drawerId: null,
-                screen: "invoiceDetail",
-                invoiceId: no,
                 invoices: [newInvoice, ...state.invoices],
                 invNext: String(Number(state.invNext) + 1).padStart(state.invNext.length, "0"),
               });
+              router.push(ROUTES.invoiceDetail(no));
               say("Draft invoice created");
             }}
             className="border border-[#e0dfda] bg-white px-[13px] py-2 rounded-[7px] cursor-pointer text-[12.5px] hover:bg-[#f7f6f4]"

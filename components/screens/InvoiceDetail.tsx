@@ -1,13 +1,16 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { ITEMS, TENANTS } from "@/lib/data";
 import { money } from "@/lib/format";
+import { ROUTES } from "@/lib/routes";
 import { useApp } from "@/lib/store";
 import { badgeStyle, statusOfInvoice } from "@/lib/styles";
 
-export function InvoiceDetail() {
-  const { state, set, say } = useApp();
-  const inv = state.invoices.find((i) => i.no === state.invoiceId) ?? state.invoices[0];
+export function InvoiceDetail({ no }: { no: string }) {
+  const { state, say } = useApp();
+  const router = useRouter();
+  const inv = state.invoices.find((i) => i.no === no) ?? state.invoices[0];
   const cust = state.customers.find((c) => c.name === inv.cust) ?? state.customers[1] ?? state.customers[0];
   const tenant = TENANTS[state.tenantIdx];
 
@@ -19,7 +22,7 @@ export function InvoiceDetail() {
     <div className="flex-1 overflow-y-auto">
       <div className="bg-white border-b border-[#e6e5e1] px-5 py-[13px]">
         <div
-          onClick={() => set({ screen: "invoices" })}
+          onClick={() => router.push(ROUTES.invoices)}
           className="text-[11.5px] text-[#6b6a66] cursor-pointer mb-2 hover:text-[#1c1c1a]"
         >
           ‹ Invoices

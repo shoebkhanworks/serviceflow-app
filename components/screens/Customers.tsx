@@ -1,13 +1,16 @@
 "use client";
 
 import { useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { initialsOf } from "@/lib/format";
+import { ROUTES } from "@/lib/routes";
 import { useApp } from "@/lib/store";
 import { badgeStyle, statusOfCustomer } from "@/lib/styles";
 import type { Customer } from "@/lib/types";
 
 export function Customers() {
   const { state, set, say } = useApp();
+  const router = useRouter();
 
   const rows = useMemo(() => {
     const q = state.search.trim().toLowerCase();
@@ -34,7 +37,8 @@ export function Customers() {
       since: "Aug 2026",
       due: 0,
     };
-    set({ customers: [...state.customers, newCustomer], screen: "customerDetail", customerId: id });
+    set({ customers: [...state.customers, newCustomer] });
+    router.push(ROUTES.customerDetail(id));
     say("Customer added");
   }
 
@@ -97,7 +101,7 @@ export function Customers() {
             rows.map((c) => (
               <div
                 key={c.id}
-                onClick={() => set({ screen: "customerDetail", customerId: c.id })}
+                onClick={() => router.push(ROUTES.customerDetail(c.id))}
                 className="grid items-center px-[14px] border-b border-[#f3f2ef] text-[12.5px] cursor-pointer leading-[1.6] hover:bg-[#fbfbfa]"
                 style={{ gridTemplateColumns: "1.5fr 1fr 2fr .7fr 1fr .9fr", padding: "11px 14px" }}
               >

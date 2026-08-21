@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { money } from "@/lib/format";
+import { ROUTES } from "@/lib/routes";
 import { useApp } from "@/lib/store";
 import { badgeStyle, statusOfInvoice } from "@/lib/styles";
 import type { Invoice } from "@/lib/types";
@@ -23,6 +25,7 @@ function tabStyle(on: boolean) {
 
 export function Invoices() {
   const { state, set, say } = useApp();
+  const router = useRouter();
 
   const rows = useMemo(
     () => state.invoices.filter((i) => state.invFilter === "all" || i.status === state.invFilter),
@@ -48,9 +51,8 @@ export function Invoices() {
     set({
       invoices: [newInvoice, ...state.invoices],
       invNext: String(Number(state.invNext) + 1).padStart(state.invNext.length, "0"),
-      screen: "invoiceDetail",
-      invoiceId: no,
     });
+    router.push(ROUTES.invoiceDetail(no));
     say("Draft invoice created");
   }
 
@@ -92,7 +94,7 @@ export function Invoices() {
           {rows.map((i) => (
             <div
               key={i.no}
-              onClick={() => set({ screen: "invoiceDetail", invoiceId: i.no })}
+              onClick={() => router.push(ROUTES.invoiceDetail(i.no))}
               className="grid items-center px-[14px] border-b border-[#f3f2ef] text-[12.5px] cursor-pointer leading-[1.6] hover:bg-[#fbfbfa]"
               style={{ gridTemplateColumns: "1fr 1.4fr 1.1fr .9fr .9fr .8fr", padding: "11px 14px" }}
             >

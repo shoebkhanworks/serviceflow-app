@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { TENANTS } from "@/lib/data";
+import { NOTIF_PREFS_SEED, TENANT_DATA, TENANTS, WORKING_HOURS_SEED } from "@/lib/data";
 import type { ServiceType } from "@/lib/types";
 import { useApp } from "@/lib/store";
 import { knobStyle, switchStyle } from "@/lib/styles";
@@ -26,14 +26,42 @@ export function Settings() {
     say(n + " added to service types");
   }
 
+  function resetDemoData() {
+    if (!window.confirm("Reset all data for " + tenant.name + " back to the demo defaults? This discards any changes made this session.")) {
+      return;
+    }
+    const data = TENANT_DATA[state.tenantIdx];
+    set({
+      jobs: data.jobs,
+      customers: data.customers,
+      invoices: data.invoices,
+      techs: data.techs,
+      staff: data.staff,
+      services: data.serviceTypes,
+      company: data.companyFields,
+      invPrefix: data.invPrefix,
+      invNext: data.invNext,
+      hours: WORKING_HOURS_SEED,
+      notifs: NOTIF_PREFS_SEED,
+      teamActive: {},
+    });
+    say("Reset to demo data");
+  }
+
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="bg-white border-b border-[#e6e5e1] px-5 py-[14px] flex items-center">
+      <div className="bg-white border-b border-[#e6e5e1] px-5 py-[14px] flex items-center gap-[10px]">
         <div>
           <div className="text-[15px] font-semibold tracking-[-0.015em]">Settings</div>
           <div className="text-[11.5px] text-[#8a8983] mt-[2px]">Applies to {tenant.name} only</div>
         </div>
         <div className="flex-1" />
+        <div
+          onClick={resetDemoData}
+          className="border border-[#e0dfda] bg-white px-[13px] py-[7px] rounded-[7px] cursor-pointer text-[12.5px] text-[#6b6a66] hover:bg-[#f7f6f4]"
+        >
+          Reset to demo data
+        </div>
         <div
           onClick={() => say("Settings saved")}
           className="text-white font-medium px-[13px] py-[7px] rounded-[7px] cursor-pointer text-[12.5px]"
