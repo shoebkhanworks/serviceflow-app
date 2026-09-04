@@ -24,12 +24,13 @@ export function CustomerDetail({ id }: { id: string }) {
   return (
     <div className="flex-1 overflow-y-auto">
       <div className="bg-white border-b border-[#e6e5e1] px-5 py-[13px]">
-        <div
+        <button
+          type="button"
           onClick={() => router.push(ROUTES.customers)}
           className="text-[11.5px] text-[#6b6a66] cursor-pointer mb-2 hover:text-[#1c1c1a]"
         >
           ‹ Customers
-        </div>
+        </button>
         <div className="flex items-center gap-3">
           <div className="w-[38px] h-[38px] rounded-full bg-[#eceae5] text-[#5c5b57] text-[13px] font-semibold flex items-center justify-center">
             {initialsOf(cust.name)}
@@ -105,10 +106,11 @@ export function CustomerDetail({ id }: { id: string }) {
               </div>
             </div>
             {invoices.map((i) => (
-              <div
+              <button
+                type="button"
                 key={i.no}
                 onClick={() => router.push(ROUTES.invoiceDetail(i.no))}
-                className="flex items-center gap-[9px] py-2 border-t border-[#f3f2ef] cursor-pointer hover:opacity-75"
+                className="w-full text-left flex items-center gap-[9px] py-2 border-t border-[#f3f2ef] cursor-pointer hover:opacity-75"
               >
                 <div className="flex-1">
                   <div className="text-[12.5px] font-medium">{i.no}</div>
@@ -118,7 +120,7 @@ export function CustomerDetail({ id }: { id: string }) {
                 <span style={badgeStyle(statusOfInvoice(i.status))}>
                   {i.status.charAt(0).toUpperCase() + i.status.slice(1)}
                 </span>
-              </div>
+              </button>
             ))}
           </div>
         </div>

@@ -120,9 +120,15 @@ export function MobileApp() {
         <div className="flex-1" />
         <div className="flex bg-[#f4f3f1] rounded-[7px] p-[2px]">
           {STEP_TABS.map((s) => (
-            <div key={s.key} onClick={() => set({ mStep: s.key })} style={tabStyle(state.mStep === s.key)}>
+            <button
+              type="button"
+              key={s.key}
+              onClick={() => set({ mStep: s.key })}
+              aria-pressed={state.mStep === s.key}
+              style={tabStyle(state.mStep === s.key)}
+            >
               {s.label}
-            </div>
+            </button>
           ))}
         </div>
       </div>
@@ -142,10 +148,11 @@ export function MobileApp() {
               </div>
               <div className="flex-1 overflow-y-auto px-[14px] pb-4 flex flex-col gap-[11px]">
                 {mobileJobs.map((j) => (
-                  <div
+                  <button
+                    type="button"
                     key={j.id}
                     onClick={() => set({ mJobId: j.id, mStep: "detail" })}
-                    className="border border-[#e6e5e1] rounded-[13px] px-[15px] py-[14px] cursor-pointer bg-white"
+                    className="w-full text-left border border-[#e6e5e1] rounded-[13px] px-[15px] py-[14px] cursor-pointer bg-white"
                     style={{ borderLeft: `4px solid ${STATUS[j.status].line}` }}
                   >
                     <div className="flex items-center gap-[9px]">
@@ -157,7 +164,7 @@ export function MobileApp() {
                     <div className="text-[16px] font-semibold mt-[9px] tracking-[-0.01em]">{j.cust}</div>
                     <div className="text-[14px] text-[#33322f] mt-[3px]">{j.svc}</div>
                     <div className="text-[13px] text-[#6b6a66] mt-2 leading-[1.5]">{j.addr}</div>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -166,12 +173,14 @@ export function MobileApp() {
           {state.mStep === "detail" && (
             <div className="flex-1 min-h-0 flex flex-col">
               <div className="px-4 pt-1 pb-3 flex items-center gap-[10px] border-b border-[#eeedea]">
-                <div
+                <button
+                  type="button"
                   onClick={() => set({ mStep: "today" })}
+                  aria-label="Back to today"
                   className="w-[38px] h-[38px] rounded-[10px] border border-[#e6e5e1] flex items-center justify-center text-[16px] cursor-pointer text-[#33322f]"
                 >
                   ‹
-                </div>
+                </button>
                 <div className="flex-1 text-[13px] text-[#8a8983]">{mj.id}</div>
                 <span style={badgeStyle(mj.status)}>{STATUS[mj.status].label}</span>
               </div>
@@ -184,18 +193,20 @@ export function MobileApp() {
                   {mj.addr}
                 </div>
                 <div className="grid grid-cols-2 gap-[10px] mt-4">
-                  <div
+                  <button
+                    type="button"
                     onClick={() => say("Calling " + mj.cust)}
                     className="h-[52px] rounded-[10px] border border-[#e0dfda] flex items-center justify-center gap-2 text-[15px] font-medium cursor-pointer bg-white"
                   >
                     ☎ Call customer
-                  </div>
-                  <div
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => say("Opening directions")}
                     className="h-[52px] rounded-[10px] border border-[#e0dfda] flex items-center justify-center gap-2 text-[15px] font-medium cursor-pointer bg-white"
                   >
                     ➤ Directions
-                  </div>
+                  </button>
                 </div>
                 <div className="mt-4 rounded-[10px] overflow-hidden border border-[#e6e5e1]">
                   <div className="h-[104px] flex items-center justify-center [background-image:repeating-linear-gradient(135deg,#eceae5_0_9px,#f4f3f1_9px_18px)]">
@@ -220,7 +231,8 @@ export function MobileApp() {
                 </div>
               </div>
               <div className="px-4 pt-3 pb-4 border-t border-[#eeedea] bg-white flex gap-[10px]">
-                <div
+                <button
+                  type="button"
                   onClick={() => {
                     moveJob(mj.id, { status: "progress" });
                     say("Started — customer notified you are on site");
@@ -228,10 +240,10 @@ export function MobileApp() {
                   style={bigBtnStyle("#fff", "#33322f", "1px solid #e0dfda")}
                 >
                   {mj.status === "progress" ? "Running · pause" : "Start job"}
-                </div>
-                <div onClick={() => set({ mStep: "photos" })} style={bigBtnStyle("var(--sf-accent)", "#fff")}>
+                </button>
+                <button type="button" onClick={() => set({ mStep: "photos" })} style={bigBtnStyle("var(--sf-accent)", "#fff")}>
                   Complete job
-                </div>
+                </button>
               </div>
             </div>
           )}
@@ -239,30 +251,33 @@ export function MobileApp() {
           {state.mStep === "photos" && (
             <div className="flex-1 min-h-0 flex flex-col">
               <div className="px-4 pt-1 pb-3 flex items-center gap-[10px] border-b border-[#eeedea]">
-                <div
+                <button
+                  type="button"
                   onClick={() => set({ mStep: "detail" })}
+                  aria-label="Back to job"
                   className="w-[38px] h-[38px] rounded-[10px] border border-[#e6e5e1] flex items-center justify-center text-[16px] cursor-pointer"
                 >
                   ‹
-                </div>
+                </button>
                 <div className="flex-1">
                   <div className="text-[15px] font-semibold">Add photos</div>
                   <div className="text-[12.5px] text-[#8a8983] mt-px">Step 1 of 3</div>
                 </div>
               </div>
               <div className="flex-1 overflow-y-auto p-4">
-                <div
+                <button
+                  type="button"
                   onClick={() => {
                     set({ shots: Math.min(3, state.shots + 1) });
                     say("Photo added");
                   }}
-                  className="h-[190px] rounded-xl bg-[#17171a] flex flex-col items-center justify-center gap-3 cursor-pointer"
+                  className="w-full h-[190px] rounded-xl bg-[#17171a] flex flex-col items-center justify-center gap-3 cursor-pointer"
                 >
                   <div className="w-[58px] h-[58px] rounded-full border-[3px] border-white flex items-center justify-center text-white text-[20px]">
                     ◉
                   </div>
                   <div className="text-[#cfcec9] text-[13px]">Tap to capture</div>
-                </div>
+                </button>
                 <div className="text-[12px] uppercase tracking-[0.06em] text-[#a3a29c] my-[18px]">
                   Captured · {state.shots} of 3
                 </div>
@@ -288,9 +303,9 @@ export function MobileApp() {
                 )}
               </div>
               <div className="px-4 pt-3 pb-4 border-t border-[#eeedea]">
-                <div onClick={() => set({ mStep: "sign" })} style={bigBtnStyle("var(--sf-accent)", "#fff")}>
+                <button type="button" onClick={() => set({ mStep: "sign" })} style={bigBtnStyle("var(--sf-accent)", "#fff")}>
                   Next: signature
-                </div>
+                </button>
               </div>
             </div>
           )}
@@ -298,19 +313,21 @@ export function MobileApp() {
           {state.mStep === "sign" && (
             <div className="flex-1 min-h-0 flex flex-col">
               <div className="px-4 pt-1 pb-3 flex items-center gap-[10px] border-b border-[#eeedea]">
-                <div
+                <button
+                  type="button"
                   onClick={() => set({ mStep: "photos" })}
+                  aria-label="Back to photos"
                   className="w-[38px] h-[38px] rounded-[10px] border border-[#e6e5e1] flex items-center justify-center text-[16px] cursor-pointer"
                 >
                   ‹
-                </div>
+                </button>
                 <div className="flex-1">
                   <div className="text-[15px] font-semibold">Customer signature</div>
                   <div className="text-[12.5px] text-[#8a8983] mt-px">Step 2 of 3</div>
                 </div>
-                <div onClick={clearSig} className="text-[13px] text-[#6b6a66] cursor-pointer p-[6px]">
+                <button type="button" onClick={clearSig} className="text-[13px] text-[#6b6a66] cursor-pointer p-[6px]">
                   Clear
-                </div>
+                </button>
               </div>
               <div className="flex-1 p-4 flex flex-col">
                 <div className="text-[14px] text-[#33322f] leading-[1.55]">
@@ -336,7 +353,8 @@ export function MobileApp() {
                 </div>
               </div>
               <div className="px-4 pt-3 pb-4 border-t border-[#eeedea]">
-                <div
+                <button
+                  type="button"
                   onClick={() => {
                     moveJob(mj.id, { status: "complete", signed: state.sigDrawn });
                     set({ mStep: "confirm" });
@@ -348,7 +366,7 @@ export function MobileApp() {
                   )}
                 >
                   {state.sigDrawn ? "Save signature" : "Skip — customer not present"}
-                </div>
+                </button>
               </div>
             </div>
           )}
@@ -387,7 +405,8 @@ export function MobileApp() {
                 </div>
               </div>
               <div className="px-4 pt-3 pb-4 border-t border-[#eeedea] flex flex-col gap-[9px]">
-                <div
+                <button
+                  type="button"
                   onClick={() => {
                     set({ mStep: "today" });
                     say("Sent to office · JOB-2430 is next at 14:30");
@@ -395,13 +414,14 @@ export function MobileApp() {
                   style={bigBtnStyle("var(--sf-accent)", "#fff")}
                 >
                   Submit and next job
-                </div>
-                <div
+                </button>
+                <button
+                  type="button"
                   onClick={() => set({ mStep: "detail" })}
                   className="h-[50px] rounded-[11px] border border-[#e0dfda] flex items-center justify-center text-[15px] cursor-pointer"
                 >
                   Back to job
-                </div>
+                </button>
               </div>
             </div>
           )}
@@ -433,15 +453,16 @@ export function MobileApp() {
                   { label: "Notifications", value: "On", msg: "Notification settings" },
                   { label: "Sign out", value: "", msg: "Signed out" },
                 ].map((r) => (
-                  <div
+                  <button
+                    type="button"
                     key={r.label}
                     onClick={() => say(r.msg)}
-                    className="flex items-center gap-[10px] px-[14px] py-[15px] border-b border-[#f3f2ef] cursor-pointer"
+                    className="w-full text-left flex items-center gap-[10px] px-[14px] py-[15px] border-b border-[#f3f2ef] cursor-pointer"
                   >
                     <div className="flex-1 text-[14.5px]">{r.label}</div>
                     <div className="text-[13px] text-[#8a8983]">{r.value}</div>
                     <div className="text-[#c3c2bd]">›</div>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -457,15 +478,17 @@ export function MobileApp() {
                 (t.key === "today" && ["today", "detail", "photos", "sign", "confirm"].includes(state.mStep)) ||
                 state.mStep === t.key;
               return (
-                <div
+                <button
+                  type="button"
                   key={t.key}
                   onClick={() => set({ mStep: t.key === "upcoming" ? "today" : t.key })}
+                  aria-pressed={on}
                   className="flex-1 flex flex-col items-center justify-center gap-[3px] cursor-pointer"
                   style={{ color: on ? "var(--sf-accent)" : "#a3a29c" }}
                 >
                   <div className="text-[17px]">{t.icon}</div>
                   <div className="text-[11px] font-medium">{t.label}</div>
-                </div>
+                </button>
               );
             })}
           </div>

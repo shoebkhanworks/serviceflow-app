@@ -21,37 +21,41 @@ export function InvoiceDetail({ no }: { no: string }) {
   return (
     <div className="flex-1 overflow-y-auto">
       <div className="bg-white border-b border-[#e6e5e1] px-5 py-[13px]">
-        <div
+        <button
+          type="button"
           onClick={() => router.push(ROUTES.invoices)}
           className="text-[11.5px] text-[#6b6a66] cursor-pointer mb-2 hover:text-[#1c1c1a]"
         >
           ‹ Invoices
-        </div>
+        </button>
         <div className="flex items-center gap-[11px]">
           <div className="text-[15px] font-semibold tracking-[-0.015em]">{inv.no}</div>
           <span style={badgeStyle(statusOfInvoice(inv.status))}>
             {inv.status.charAt(0).toUpperCase() + inv.status.slice(1)}
           </span>
           <div className="flex-1" />
-          <div
+          <button
+            type="button"
             onClick={() => say("Invoice emailed to " + inv.cust)}
             className="text-white font-medium px-3 py-[7px] rounded-[7px] cursor-pointer text-[12.5px]"
             style={{ background: "var(--sf-accent)" }}
           >
             Send by email
-          </div>
-          <div
+          </button>
+          <button
+            type="button"
             onClick={() => say(inv.no + " marked paid")}
             className="border border-[#e0dfda] bg-white px-3 py-[7px] rounded-[7px] cursor-pointer text-[12.5px] hover:bg-[#f7f6f4]"
           >
             Mark paid
-          </div>
-          <div
+          </button>
+          <button
+            type="button"
             onClick={() => say("PDF downloaded")}
             className="border border-[#e0dfda] bg-white px-3 py-[7px] rounded-[7px] cursor-pointer text-[12.5px] hover:bg-[#f7f6f4]"
           >
             Download PDF
-          </div>
+          </button>
         </div>
       </div>
 

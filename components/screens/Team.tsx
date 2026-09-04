@@ -19,13 +19,14 @@ export function Team() {
           {state.techs.length} technicians · {state.staff.length} office · {offDuty} off duty
         </div>
         <div className="flex-1" />
-        <div
+        <button
+          type="button"
           onClick={() => dispatch({ type: "set", patch: { inviteOpen: true, inviteError: "" } })}
           className="text-white font-medium px-3 py-[6px] rounded-[7px] cursor-pointer text-[12.5px]"
           style={{ background: "var(--sf-accent)" }}
         >
           Invite teammate
-        </div>
+        </button>
       </div>
 
       <div className="px-5 pt-4 pb-[26px] grid grid-cols-3 gap-3">
@@ -67,7 +68,11 @@ export function Team() {
                   <div className="text-[11.5px] text-[#8a8983]">This week</div>
                   <div className="text-[12.5px] font-medium mt-[2px]">{m.week}</div>
                 </div>
-                <div
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={on}
+                  aria-label={`${m.name} ${on ? "active" : "off duty"}`}
                   onClick={() => {
                     dispatch({ type: "toggleTeam", id: m.id });
                     say(m.name.split(" ")[0] + (on ? " set to off duty" : " back on duty"));
@@ -75,7 +80,7 @@ export function Team() {
                   style={switchStyle(on)}
                 >
                   <div style={knobStyle} />
-                </div>
+                </button>
                 <div className="text-[11.5px] text-[#6b6a66] w-11">{on ? "Active" : "Off duty"}</div>
               </div>
             </div>

@@ -53,10 +53,13 @@ export function InviteModal() {
             {ROLE_OPTIONS.map((r) => {
               const on = state.inviteRole === r.key;
               return (
-                <div
+                <button
+                  type="button"
                   key={r.key}
                   onClick={() => set({ inviteRole: r.key })}
-                  className="flex gap-[10px] items-start rounded-[8px] px-[11px] py-[9px] cursor-pointer"
+                  role="radio"
+                  aria-checked={on}
+                  className="w-full text-left flex gap-[10px] items-start rounded-[8px] px-[11px] py-[9px] cursor-pointer"
                   style={{
                     border: `1px solid ${on ? "var(--sf-accent)" : "#e6e5e1"}`,
                     background: on ? "#f6f9fd" : "#fff",
@@ -70,25 +73,27 @@ export function InviteModal() {
                     <div className="text-[12.5px] font-medium">{r.label}</div>
                     <div className="text-[11.5px] text-[#8a8983] mt-[2px]">{r.sub}</div>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
         </div>
         <div className="flex justify-end gap-2 mt-[18px]">
-          <div
+          <button
+            type="button"
             onClick={close}
             className="border border-[#e0dfda] bg-white px-[13px] py-2 rounded-[7px] cursor-pointer text-[12.5px] hover:bg-[#f7f6f4]"
           >
             Cancel
-          </div>
-          <div
+          </button>
+          <button
+            type="button"
             onClick={sendInvite}
             className="text-white font-medium px-[13px] py-2 rounded-[7px] cursor-pointer text-[12.5px]"
             style={{ background: "var(--sf-accent)" }}
           >
             Send invite
-          </div>
+          </button>
         </div>
       </div>
     </div>

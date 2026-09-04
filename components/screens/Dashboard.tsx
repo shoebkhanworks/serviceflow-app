@@ -223,10 +223,11 @@ export function Dashboard() {
             <div className="text-[13px] font-semibold">Needs attention</div>
             <div className="mt-[10px]">
               {attention.map((a) => (
-                <div
+                <button
+                  type="button"
                   key={a.title}
                   onClick={a.go}
-                  className="flex items-center gap-[10px] py-[10px] px-[2px] border-b border-[#f3f2ef] cursor-pointer hover:bg-[#fbfbfa]"
+                  className="w-full text-left flex items-center gap-[10px] py-[10px] px-[2px] border-b border-[#f3f2ef] cursor-pointer hover:bg-[#fbfbfa]"
                 >
                   <div className="w-2 h-2 rounded-full shrink-0" style={{ background: a.dot }} />
                   <div className="flex-1">
@@ -236,7 +237,7 @@ export function Dashboard() {
                   <div className="text-[11.5px]" style={{ color: "var(--sf-accent)" }}>
                     {a.cta}
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           </div>
