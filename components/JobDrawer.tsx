@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { DAYS, ITEMS, STATUS } from "@/lib/data";
-import { durLabel, hhmm } from "@/lib/format";
+import { dateLabel, dateLabelPlusDays, durLabel, hhmm } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
 import { getConflicts, findPerson } from "@/lib/selectors";
 import { useApp } from "@/lib/store";
@@ -26,13 +26,13 @@ export function JobDrawer() {
     { label: "Assigned", time: "17 Aug, 16:42", by: "Tom Whitaker (dispatcher)", on: true },
     {
       label: "Started on site",
-      time: started ? "18 Aug, " + hhmm(job.start ?? 570) : "Not yet",
+      time: started ? dateLabel() + ", " + hhmm(job.start ?? 570) : "Not yet",
       by: started ? tech?.name ?? "—" : "Waiting on technician",
       on: started,
     },
     {
       label: "Completed",
-      time: done ? "18 Aug, " + hhmm((job.start ?? 570) + job.dur + 15) : "Not yet",
+      time: done ? dateLabel() + ", " + hhmm((job.start ?? 570) + job.dur + 15) : "Not yet",
       by: done ? (tech?.name ?? "—") + " · ran 15 min over" : "Pending",
       on: done,
     },
@@ -57,12 +57,14 @@ export function JobDrawer() {
                 {job.id} · {job.svc} · created 17 Aug 2026
               </div>
             </div>
-            <div
+            <button
+              type="button"
               onClick={close}
+              aria-label="Close"
               className="w-7 h-7 rounded-[7px] border border-[#e6e5e1] flex items-center justify-center cursor-pointer text-[#6b6a66] hover:bg-[#f7f6f4]"
             >
               ✕
-            </div>
+            </button>
           </div>
           {other && (
             <div className="mt-[11px] bg-[#fdeceb] border border-[#f6d5d1] rounded-[7px] px-[10px] py-2 text-[11.5px] text-[#9e2016] leading-[1.55]">
@@ -184,7 +186,7 @@ export function JobDrawer() {
                 <div className="ml-auto text-[11px] text-[#8a8983] text-right leading-[1.5]">
                   Signed on site
                   <br />
-                  18 Aug 2026, {hhmm((job.start ?? 570) + job.dur + 15)}
+                  {dateLabel()}, {hhmm((job.start ?? 570) + job.dur + 15)}
                 </div>
               </div>
             </div>
@@ -219,7 +221,8 @@ export function JobDrawer() {
         </div>
 
         <div className="border-t border-[#eeedea] px-[18px] py-3 flex gap-2 flex-wrap">
-          <div
+          <button
+            type="button"
             onClick={() => {
               moveJob(job.id, { status: "complete" });
               say("Job marked complete");
@@ -228,8 +231,9 @@ export function JobDrawer() {
             style={{ background: "var(--sf-accent)" }}
           >
             Mark complete
-          </div>
-          <div
+          </button>
+          <button
+            type="button"
             onClick={() => {
               const existing = state.invoices.find((i) => i.job === job.id);
               if (existing) {
@@ -244,12 +248,12 @@ export function JobDrawer() {
                 cust: job.cust,
                 job: job.id,
                 amount: 0,
-                issued: "18 Aug 2026",
-                due: "01 Sep 2026",
+                issued: dateLabel(),
+                due: dateLabelPlusDays(14),
                 status: "draft",
                 svc: job.svc,
                 tech: tech?.name ?? "Unassigned",
-                jobDate: job.start != null ? `18 Aug 2026, ${hhmm(job.start)}` : "18 Aug 2026",
+                jobDate: job.start != null ? `${dateLabel()}, ${hhmm(job.start)}` : dateLabel(),
               };
               set({
                 drawerId: null,
@@ -262,19 +266,21 @@ export function JobDrawer() {
             className="border border-[#e0dfda] bg-white px-[13px] py-2 rounded-[7px] cursor-pointer text-[12.5px] hover:bg-[#f7f6f4]"
           >
             Generate invoice
-          </div>
-          <div
+          </button>
+          <button
+            type="button"
             onClick={() => say("Pick a technician column, or drag the card")}
             className="border border-[#e0dfda] bg-white px-[13px] py-2 rounded-[7px] cursor-pointer text-[12.5px] hover:bg-[#f7f6f4]"
           >
             Reassign
-          </div>
-          <div
+          </button>
+          <button
+            type="button"
             onClick={() => say("Drag the card to a new time slot")}
             className="border border-[#e0dfda] bg-white px-[13px] py-2 rounded-[7px] cursor-pointer text-[12.5px] hover:bg-[#f7f6f4]"
           >
             Reschedule
-          </div>
+          </button>
         </div>
       </div>
     </div>

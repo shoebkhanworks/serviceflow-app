@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { NOTIF_PREFS_SEED, TENANT_DATA, TENANTS, WORKING_HOURS_SEED } from "@/lib/data";
+import { nextSeq } from "@/lib/selectors";
 import type { ServiceType } from "@/lib/types";
 import { useApp } from "@/lib/store";
 import { knobStyle, switchStyle } from "@/lib/styles";
@@ -44,6 +45,8 @@ export function Settings() {
       hours: WORKING_HOURS_SEED,
       notifs: NOTIF_PREFS_SEED,
       teamActive: {},
+      jobSeq: nextSeq(data.jobs.map((j) => j.id)),
+      custSeq: nextSeq(data.customers.map((c) => c.id)),
     });
     say("Reset to demo data");
   }
@@ -56,19 +59,21 @@ export function Settings() {
           <div className="text-[11.5px] text-[#8a8983] mt-[2px]">Applies to {tenant.name} only</div>
         </div>
         <div className="flex-1" />
-        <div
+        <button
+          type="button"
           onClick={resetDemoData}
           className="border border-[#e0dfda] bg-white px-[13px] py-[7px] rounded-[7px] cursor-pointer text-[12.5px] text-[#6b6a66] hover:bg-[#f7f6f4]"
         >
           Reset to demo data
-        </div>
-        <div
+        </button>
+        <button
+          type="button"
           onClick={() => say("Settings saved")}
           className="text-white font-medium px-[13px] py-[7px] rounded-[7px] cursor-pointer text-[12.5px]"
           style={{ background: "var(--sf-accent)" }}
         >
           Save changes
-        </div>
+        </button>
       </div>
 
       <div className="px-5 pt-4 pb-[30px] grid grid-cols-2 gap-3 items-start">
@@ -101,13 +106,15 @@ export function Settings() {
                 <div className="text-[12.5px] font-medium">{s.name}</div>
                 <div className="text-[11px] text-[#8a8983] mt-[2px]">{s.meta}</div>
               </div>
-              <div
+              <button
+                type="button"
                 onClick={() => say("Editing " + s.name)}
                 className="text-[11.5px] text-[#6b6a66] cursor-pointer px-[6px] py-[3px] hover:text-[#1c1c1a]"
               >
                 Edit
-              </div>
-              <div
+              </button>
+              <button
+                type="button"
                 onClick={() => {
                   dispatch({ type: "removeService", index: i });
                   say(s.name + " removed");
@@ -115,7 +122,7 @@ export function Settings() {
                 className="text-[11.5px] text-[#9e2016] cursor-pointer px-[6px] py-[3px] hover:underline"
               >
                 Remove
-              </div>
+              </button>
             </div>
           ))}
           <div className="flex gap-2 mt-3">
@@ -128,12 +135,13 @@ export function Settings() {
               placeholder="e.g. Chimney Cleaning"
               className="flex-1 border border-[#e6e5e1] rounded-[7px] px-[10px] py-[7px] text-[12.5px] font-inherit outline-none"
             />
-            <div
+            <button
+              type="button"
               onClick={addService}
               className="border border-[#e0dfda] bg-white px-3 py-[7px] rounded-[7px] cursor-pointer text-[12.5px] whitespace-nowrap hover:bg-[#f7f6f4]"
             >
               Add type
-            </div>
+            </button>
           </div>
           {state.services.length === 0 && (
             <div className="text-center pt-6 pb-[6px] px-[10px]">
@@ -150,9 +158,16 @@ export function Settings() {
           {state.hours.map((w, i) => (
             <div key={w.day} className="flex items-center gap-[10px] py-[7px] border-b border-[#f6f5f3]">
               <div className="w-11 text-[12px] text-[#33322f]">{w.day}</div>
-              <div onClick={() => dispatch({ type: "toggleHour", index: i })} style={switchStyle(w.on)}>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={w.on}
+                aria-label={`${w.day} working hours ${w.on ? "on" : "off"}`}
+                onClick={() => dispatch({ type: "toggleHour", index: i })}
+                style={switchStyle(w.on)}
+              >
                 <div style={knobStyle} />
-              </div>
+              </button>
               <div className="flex-1 text-[12px] text-[#6b6a66]">{w.hours}</div>
               <div className="text-[11.5px] text-[#a3a29c]">{w.note}</div>
             </div>
@@ -164,9 +179,16 @@ export function Settings() {
             <div className="text-[13px] font-semibold mb-[13px]">Notifications</div>
             {state.notifs.map((n, i) => (
               <div key={n.label} className="flex items-start gap-[11px] py-2">
-                <div onClick={() => dispatch({ type: "toggleNotif", index: i })} style={switchStyle(n.on)}>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={n.on}
+                  aria-label={n.label}
+                  onClick={() => dispatch({ type: "toggleNotif", index: i })}
+                  style={switchStyle(n.on)}
+                >
                   <div style={knobStyle} />
-                </div>
+                </button>
                 <div className="flex-1">
                   <div className="text-[12.5px] font-medium">{n.label}</div>
                   <div className="text-[11.5px] text-[#8a8983] mt-[2px] leading-[1.55]">{n.sub}</div>

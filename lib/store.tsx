@@ -14,6 +14,7 @@ import {
 } from "react";
 import { NOTIF_PREFS_SEED, TENANT_DATA, WORKING_HOURS_SEED } from "./data";
 import { loadPersisted, savePersisted } from "./persist";
+import { nextSeq } from "./selectors";
 import type { CompanyField, NotifPref, WorkingHour } from "./data";
 import type { BoardView, Customer, Invoice, Job, Role, ServiceType, StaffMember, Technician } from "./types";
 
@@ -54,6 +55,8 @@ export interface AppState {
   notifs: NotifPref[];
   invPrefix: string;
   invNext: string;
+  jobSeq: number;
+  custSeq: number;
   toast: string;
 }
 
@@ -94,6 +97,8 @@ const initialState: AppState = {
   notifs: NOTIF_PREFS_SEED,
   invPrefix: TENANT_DATA[0].invPrefix,
   invNext: TENANT_DATA[0].invNext,
+  jobSeq: nextSeq(TENANT_DATA[0].jobs.map((j) => j.id)),
+  custSeq: nextSeq(TENANT_DATA[0].customers.map((c) => c.id)),
   toast: "",
 };
 

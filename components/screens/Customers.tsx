@@ -24,8 +24,7 @@ export function Customers() {
   }, [state.customers, state.search, state.custFilter]);
 
   function addCustomer() {
-    const nums = state.customers.map((c) => Number(c.id.replace(/\D/g, "")) || 0);
-    const id = `c${Math.max(0, ...nums) + 1}`;
+    const id = `c${state.custSeq}`;
     const newCustomer: Customer = {
       id,
       name: "New customer",
@@ -37,7 +36,7 @@ export function Customers() {
       since: "Aug 2026",
       due: 0,
     };
-    set({ customers: [...state.customers, newCustomer] });
+    set({ customers: [...state.customers, newCustomer], custSeq: state.custSeq + 1 });
     router.push(ROUTES.customerDetail(id));
     say("Customer added");
   }
@@ -66,13 +65,14 @@ export function Customers() {
           <option value="On hold">On hold</option>
           <option value="Overdue">Has overdue invoice</option>
         </select>
-        <div
+        <button
+          type="button"
           onClick={addCustomer}
           className="text-white font-medium px-3 py-[6px] rounded-[7px] cursor-pointer text-[12.5px]"
           style={{ background: "var(--sf-accent)" }}
         >
           + New customer
-        </div>
+        </button>
       </div>
 
       <div className="px-5 pt-4 pb-[26px]">
@@ -99,10 +99,11 @@ export function Customers() {
             </div>
           ) : (
             rows.map((c) => (
-              <div
+              <button
+                type="button"
                 key={c.id}
                 onClick={() => router.push(ROUTES.customerDetail(c.id))}
-                className="grid items-center px-[14px] border-b border-[#f3f2ef] text-[12.5px] cursor-pointer leading-[1.6] hover:bg-[#fbfbfa]"
+                className="w-full text-left grid items-center px-[14px] border-b border-[#f3f2ef] text-[12.5px] cursor-pointer leading-[1.6] hover:bg-[#fbfbfa]"
                 style={{ gridTemplateColumns: "1.5fr 1fr 2fr .7fr 1fr .9fr", padding: "11px 14px" }}
               >
                 <div className="flex items-center gap-[9px] min-w-0">
@@ -120,7 +121,7 @@ export function Customers() {
                 <div>
                   <span style={badgeStyle(statusOfCustomer(c.status))}>{c.status}</span>
                 </div>
-              </div>
+              </button>
             ))
           )}
 
@@ -133,12 +134,13 @@ export function Customers() {
               <div className="text-[12px] text-[#8a8983] mb-[14px]">
                 Try a shorter search, or clear the status filter.
               </div>
-              <div
+              <button
+                type="button"
                 onClick={() => set({ search: "", custFilter: "all" })}
                 className="inline-block border border-[#e0dfda] rounded-[6px] px-[11px] py-[6px] text-[12px] cursor-pointer hover:bg-[#f7f6f4]"
               >
                 Clear filters
-              </div>
+              </button>
             </div>
           )}
         </div>

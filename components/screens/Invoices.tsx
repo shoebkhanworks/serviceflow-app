@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { money } from "@/lib/format";
+import { dateLabel, dateLabelPlusDays, money } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
 import { useApp } from "@/lib/store";
 import { badgeStyle, statusOfInvoice } from "@/lib/styles";
@@ -41,12 +41,12 @@ export function Invoices() {
       cust: firstCust?.name ?? "New customer",
       job: "",
       amount: 0,
-      issued: "18 Aug 2026",
-      due: "01 Sep 2026",
+      issued: dateLabel(),
+      due: dateLabelPlusDays(14),
       status: "draft",
       svc: "",
       tech: "",
-      jobDate: "18 Aug 2026",
+      jobDate: dateLabel(),
     };
     set({
       invoices: [newInvoice, ...state.invoices],
@@ -64,18 +64,25 @@ export function Invoices() {
         <div className="flex-1" />
         <div className="flex bg-[#f4f3f1] rounded-[7px] p-[2px]">
           {TABS.map((t) => (
-            <div key={t} onClick={() => set({ invFilter: t })} style={tabStyle(state.invFilter === t)}>
+            <button
+              type="button"
+              key={t}
+              onClick={() => set({ invFilter: t })}
+              aria-pressed={state.invFilter === t}
+              style={tabStyle(state.invFilter === t)}
+            >
               {t === "all" ? "All" : t.charAt(0).toUpperCase() + t.slice(1)}
-            </div>
+            </button>
           ))}
         </div>
-        <div
+        <button
+          type="button"
           onClick={addInvoice}
           className="text-white font-medium px-3 py-[6px] rounded-[7px] cursor-pointer text-[12.5px]"
           style={{ background: "var(--sf-accent)" }}
         >
           + New invoice
-        </div>
+        </button>
       </div>
 
       <div className="px-5 pt-4 pb-[26px]">
@@ -92,10 +99,11 @@ export function Invoices() {
             <div>Status</div>
           </div>
           {rows.map((i) => (
-            <div
+            <button
+              type="button"
               key={i.no}
               onClick={() => router.push(ROUTES.invoiceDetail(i.no))}
-              className="grid items-center px-[14px] border-b border-[#f3f2ef] text-[12.5px] cursor-pointer leading-[1.6] hover:bg-[#fbfbfa]"
+              className="w-full text-left grid items-center px-[14px] border-b border-[#f3f2ef] text-[12.5px] cursor-pointer leading-[1.6] hover:bg-[#fbfbfa]"
               style={{ gridTemplateColumns: "1fr 1.4fr 1.1fr .9fr .9fr .8fr", padding: "11px 14px" }}
             >
               <div className="font-medium">{i.no}</div>
@@ -108,7 +116,7 @@ export function Invoices() {
                   {i.status.charAt(0).toUpperCase() + i.status.slice(1)}
                 </span>
               </div>
-            </div>
+            </button>
           ))}
           {empty && (
             <div className="text-center py-14 px-5">
@@ -119,12 +127,13 @@ export function Invoices() {
               <div className="text-[12px] text-[#8a8983] mb-[14px]">
                 No {state.invFilter === "all" ? "" : state.invFilter} invoices right now.
               </div>
-              <div
+              <button
+                type="button"
                 onClick={() => set({ invFilter: "all" })}
                 className="inline-block border border-[#e0dfda] rounded-[6px] px-[11px] py-[6px] text-[12px] cursor-pointer hover:bg-[#f7f6f4]"
               >
                 Show all invoices
-              </div>
+              </button>
             </div>
           )}
         </div>

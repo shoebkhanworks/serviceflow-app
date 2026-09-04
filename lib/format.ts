@@ -47,3 +47,19 @@ export function weekRangeLabel(offset: number): string {
 export function dayTabLabel(d: Date): string {
   return `${d.toLocaleString("en-US", { weekday: "short" })} ${d.getDate()}`;
 }
+
+export function dateLabel(d: Date = new Date()): string {
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = d.toLocaleString("en-US", { month: "short" });
+  return `${day} ${month} ${d.getFullYear()}`;
+}
+
+export function dateTimeLabel(d: Date = new Date()): string {
+  return `${dateLabel(d)}, ${hhmm(d.getHours() * 60 + d.getMinutes())}`;
+}
+
+export function dateLabelPlusDays(days: number, from: Date = new Date()): string {
+  const d = new Date(from);
+  d.setDate(d.getDate() + days);
+  return dateLabel(d);
+}

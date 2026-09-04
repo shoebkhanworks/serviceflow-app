@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { TENANTS, TENANT_DATA } from "@/lib/data";
 import { ROUTES } from "@/lib/routes";
+import { nextSeq } from "@/lib/selectors";
 import { useApp } from "@/lib/store";
 import type { Role, Screen } from "@/lib/types";
 
@@ -93,6 +94,8 @@ export function Sidebar() {
       weekOffset: 0,
       mJobId: data.jobs[1]?.id ?? data.jobs[0]?.id ?? "",
       teamActive: {},
+      jobSeq: nextSeq(data.jobs.map((j) => j.id)),
+      custSeq: nextSeq(data.customers.map((c) => c.id)),
     });
     if (pathname.startsWith("/customers/")) router.push(ROUTES.customers);
     else if (pathname.startsWith("/invoices/")) router.push(ROUTES.invoices);
@@ -112,9 +115,12 @@ export function Sidebar() {
           <div className="font-semibold text-[14px] tracking-[-0.01em]">ServiceFlow</div>
         </div>
 
-        <div
+        <button
+          type="button"
           onClick={() => set({ tenantOpen: !state.tenantOpen })}
-          className="border border-[#e6e5e1] rounded-[7px] px-[9px] py-[7px] flex items-center gap-2 cursor-pointer bg-[#fbfbfa] hover:border-[#d6d5d0] hover:bg-[#f7f6f4]"
+          aria-haspopup="listbox"
+          aria-expanded={state.tenantOpen}
+          className="w-full text-left border border-[#e6e5e1] rounded-[7px] px-[9px] py-[7px] flex items-center gap-2 cursor-pointer bg-[#fbfbfa] hover:border-[#d6d5d0] hover:bg-[#f7f6f4]"
         >
           <div className="w-[22px] h-[22px] rounded-[5px] bg-[#eceae5] text-[#5c5b57] font-semibold text-[10px] flex items-center justify-center">
             {tenant.initials}
@@ -126,19 +132,25 @@ export function Sidebar() {
             <div className="text-[10px] text-[#8a8983]">{tenant.plan}</div>
           </div>
           <div className="text-[#a3a29c] text-[10px]">⌄</div>
-        </div>
+        </button>
 
         {state.tenantOpen && (
           <div className="relative">
-            <div className="absolute z-[60] top-[6px] left-0 right-0 bg-white border border-[#e2e1dc] rounded-lg shadow-[0_12px_28px_rgba(28,28,26,0.13)] p-[5px]">
+            <div
+              role="listbox"
+              className="absolute z-[60] top-[6px] left-0 right-0 bg-white border border-[#e2e1dc] rounded-lg shadow-[0_12px_28px_rgba(28,28,26,0.13)] p-[5px]"
+            >
               <div className="text-[10px] uppercase tracking-[0.06em] text-[#a3a29c] px-2 pt-[6px] pb-1">
                 Switch company
               </div>
               {TENANTS.map((t, i) => (
-                <div
+                <button
+                  type="button"
                   key={t.name}
                   onClick={() => switchTenant(i)}
-                  className="flex items-center gap-[9px] px-2 py-[7px] rounded-md cursor-pointer hover:bg-[#f4f3f1]"
+                  role="option"
+                  aria-selected={i === state.tenantIdx}
+                  className="w-full text-left flex items-center gap-[9px] px-2 py-[7px] rounded-md cursor-pointer hover:bg-[#f4f3f1]"
                 >
                   <div className="w-5 h-5 rounded-[5px] bg-[#eceae5] text-[#5c5b57] font-semibold text-[9px] flex items-center justify-center">
                     {t.initials}
@@ -149,7 +161,7 @@ export function Sidebar() {
                   <div className="text-[11px]" style={{ color: "var(--sf-accent)" }}>
                     {i === state.tenantIdx ? "✓" : ""}
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           </div>
@@ -163,10 +175,12 @@ export function Sidebar() {
         {navDef.map((n) => {
           const active = isActive(n.key);
           return (
-            <div
+            <button
+              type="button"
               key={n.key}
               onClick={() => goTo(n.key)}
-              className="flex items-center gap-[9px] px-[9px] py-[7px] rounded-[7px] cursor-pointer text-[12.5px] mb-px hover:bg-[#f4f3f1]"
+              aria-current={active ? "page" : undefined}
+              className="w-full text-left flex items-center gap-[9px] px-[9px] py-[7px] rounded-[7px] cursor-pointer text-[12.5px] mb-px hover:bg-[#f4f3f1]"
               style={{
                 fontWeight: active ? 600 : 400,
                 color: active ? "#1c1c1a" : "#5c5b57",
@@ -180,7 +194,7 @@ export function Sidebar() {
                   {n.badge}
                 </span>
               )}
-            </div>
+            </button>
           );
         })}
       </div>
@@ -191,9 +205,11 @@ export function Sidebar() {
           {ROLES.map((r) => {
             const on = state.role === r;
             return (
-              <div
+              <button
+                type="button"
                 key={r}
                 onClick={() => pickRole(r)}
+                aria-pressed={on}
                 className="flex-1 text-center py-1 rounded-[5px] text-[11.5px] cursor-pointer"
                 style={{
                   fontWeight: on ? 600 : 400,
@@ -203,7 +219,7 @@ export function Sidebar() {
                 }}
               >
                 {r === "Dispatcher" ? "Dispatch" : r}
-              </div>
+              </button>
             );
           })}
         </div>

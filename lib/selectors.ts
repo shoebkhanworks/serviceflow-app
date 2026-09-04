@@ -37,3 +37,13 @@ export function visibleJobs(jobs: Job[], filterTech: string, filterService: stri
       (filterService === "all" || j.svc === filterService)
   );
 }
+
+/** Next free numeric suffix across a set of ids (e.g. "JOB-2419" -> 2420), for seeding a monotonic counter. */
+export function nextSeq(ids: string[]): number {
+  let max = 0;
+  for (const id of ids) {
+    const n = Number(id.replace(/\D/g, ""));
+    if (!Number.isNaN(n) && n > max) max = n;
+  }
+  return max + 1;
+}

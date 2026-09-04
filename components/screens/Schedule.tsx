@@ -79,8 +79,7 @@ export function Schedule() {
   }
 
   function addJob() {
-    const nums = state.jobs.map((j) => Number(j.id.replace(/\D/g, "")) || 0);
-    const id = `JOB-${Math.max(0, ...nums) + 1}`;
+    const id = `JOB-${state.jobSeq}`;
     const newJob: Job = {
       id,
       cust: "New customer",
@@ -97,7 +96,7 @@ export function Schedule() {
       want: "Any day",
       signed: false,
     };
-    set({ jobs: [...state.jobs, newJob] });
+    set({ jobs: [...state.jobs, newJob], jobSeq: state.jobSeq + 1 });
     say("New job drafted and added to the unassigned queue");
   }
 
@@ -154,26 +153,31 @@ export function Schedule() {
         <div className="flex items-center gap-[10px] flex-wrap">
           <div className="text-[15px] font-semibold tracking-[-0.015em]">Schedule</div>
           <div className="flex items-center gap-[2px] ml-[6px]">
-            <div
+            <button
+              type="button"
               onClick={() => set({ weekOffset: state.weekOffset - 1 })}
+              aria-label="Previous week"
               className="w-[26px] h-[26px] border border-[#e6e5e1] rounded-[6px] flex items-center justify-center cursor-pointer text-[#5c5b57] hover:bg-[#f7f6f4]"
             >
               ‹
-            </div>
-            <div
+            </button>
+            <button
+              type="button"
               onClick={() => set({ weekOffset: state.weekOffset + 1 })}
+              aria-label="Next week"
               className="w-[26px] h-[26px] border border-[#e6e5e1] rounded-[6px] flex items-center justify-center cursor-pointer text-[#5c5b57] hover:bg-[#f7f6f4] ml-1"
             >
               ›
-            </div>
+            </button>
           </div>
           <div className="text-[13px] font-medium">{weekRangeLabel(state.weekOffset)}</div>
-          <div
+          <button
+            type="button"
             onClick={() => set({ day: 1, view: "day", weekOffset: 0 })}
             className="border border-[#e6e5e1] rounded-[6px] px-[9px] py-1 text-[12px] cursor-pointer text-[#5c5b57] hover:bg-[#f7f6f4]"
           >
             Today
-          </div>
+          </button>
 
           <div className="flex-1" />
 
@@ -182,12 +186,12 @@ export function Schedule() {
             <span className="text-[11px] text-[#5c5b57]">Live · synced just now</span>
           </div>
           <div className="flex bg-[#f4f3f1] rounded-[7px] p-[2px]">
-            <div onClick={() => set({ view: "day" })} style={tabStyle(state.view === "day")}>
+            <button type="button" onClick={() => set({ view: "day" })} style={tabStyle(state.view === "day")}>
               Day
-            </div>
-            <div onClick={() => set({ view: "week" })} style={tabStyle(state.view === "week")}>
+            </button>
+            <button type="button" onClick={() => set({ view: "week" })} style={tabStyle(state.view === "week")}>
               Week
-            </div>
+            </button>
           </div>
           <select
             value={state.filterTech}
@@ -213,22 +217,25 @@ export function Schedule() {
               </option>
             ))}
           </select>
-          <div
+          <button
+            type="button"
             onClick={addJob}
             className="text-white font-medium px-3 py-[6px] rounded-[7px] cursor-pointer text-[12.5px] hover:opacity-90"
             style={{ background: "var(--sf-accent)" }}
           >
             + New job
-          </div>
+          </button>
         </div>
         <div className="flex gap-1 pt-[11px] pb-[9px]">
           {dayLabels.map((d, i) => {
             const count = inSeedWeek ? vis.filter((j) => j.day === i && j.start != null).length : 0;
             const on = i === state.day && state.view === "day";
             return (
-              <div
+              <button
+                type="button"
                 key={d}
                 onClick={() => set({ day: i, view: "day" })}
+                aria-pressed={on}
                 className="px-[11px] py-[5px] rounded-[7px] text-[12px] cursor-pointer"
                 style={{
                   border: `1px solid ${on ? "#d5d4cf" : "transparent"}`,
@@ -237,7 +244,7 @@ export function Schedule() {
               >
                 <span className="font-medium">{d}</span>
                 <span className="text-[#a3a29c] text-[10.5px] ml-[5px]">{count}</span>
-              </div>
+              </button>
             );
           })}
         </div>
@@ -247,12 +254,13 @@ export function Schedule() {
         <div className="bg-[#fdeceb] border-b border-[#f6d5d1] px-4 py-2 flex items-center gap-[9px]">
           <span className="text-[#c8372a] text-[13px]">⚠</span>
           <span className="text-[12.5px] text-[#9e2016]">{conflictBanner}</span>
-          <div
+          <button
+            type="button"
             onClick={autoFix}
             className="ml-auto border border-[#f0c3bd] bg-white text-[#9e2016] rounded-[6px] px-[9px] py-1 text-[11.5px] cursor-pointer hover:bg-[#fff6f5]"
           >
             Move later job to next slot
-          </div>
+          </button>
         </div>
       )}
 
@@ -276,13 +284,14 @@ export function Schedule() {
             ) : unassigned.length > 0 ? (
               <div className="flex flex-col gap-2">
                 {unassigned.map((u) => (
-                  <div
+                  <button
+                    type="button"
                     key={u.id}
                     draggable
                     onDragStart={() => set({ dragId: u.id })}
                     onDragEnd={() => set({ dragId: null, hoverKey: null })}
                     onClick={() => set({ drawerId: u.id })}
-                    className="bg-white border border-[#e2e1dc] rounded-[7px] px-[11px] py-[10px] cursor-grab hover:border-[#cfcec9]"
+                    className="w-full text-left bg-white border border-[#e2e1dc] rounded-[7px] px-[11px] py-[10px] cursor-grab hover:border-[#cfcec9]"
                     style={{ borderLeft: `3px solid ${STATUS.unassigned.line}` }}
                   >
                     <div className="flex items-center justify-between gap-[6px]">
@@ -300,7 +309,7 @@ export function Schedule() {
                       <span>·</span>
                       <span>{u.want ?? "Any day"}</span>
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             ) : (
@@ -312,12 +321,13 @@ export function Schedule() {
                 <div className="text-[11.5px] text-[#8a8983] leading-[1.6] mb-3">
                   Every job this week has a technician.
                 </div>
-                <div
+                <button
+                  type="button"
                   onClick={addJob}
                   className="inline-block border border-[#e0dfda] bg-white rounded-[6px] px-[10px] py-[5px] text-[11.5px] cursor-pointer hover:bg-[#f7f6f4]"
                 >
                   Add a job
-                </div>
+                </button>
               </div>
             )}
           </div>
@@ -401,13 +411,14 @@ export function Schedule() {
                           : j.svc
                         : j.svc;
                       return (
-                        <div
+                        <button
+                          type="button"
                           key={j.id}
                           draggable
                           onDragStart={() => set({ dragId: j.id })}
                           onDragEnd={() => set({ dragId: null, hoverKey: null })}
                           onClick={() => set({ drawerId: j.id })}
-                          className="absolute box-border overflow-hidden cursor-grab flex flex-col hover:brightness-[.985]"
+                          className="absolute text-left box-border overflow-hidden cursor-grab flex flex-col hover:brightness-[.985]"
                           style={{
                             left: 4,
                             right: 5,
@@ -438,7 +449,7 @@ export function Schedule() {
                           {isConf && (
                             <div className="absolute top-[5px] right-[6px] text-[#c8372a] text-[11px]">⚠</div>
                           )}
-                        </div>
+                        </button>
                       );
                     })}
                     {col.empty && (
